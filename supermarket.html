@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Bazaar Rush</title>
+<title>Kaamchor — Bazaar Rush (3D)</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;background:#cfe4f7;font-family:system-ui,-apple-system,sans-serif;color:#1f2937;touch-action:none;user-select:none}
@@ -529,7 +529,7 @@ function menu(title = "Bazaar Rush", sub = "Walk with the stick, WASD or arrow k
   $("panel").style.display = "flex";
   $("panelCard").innerHTML = `<h1>🏪 ${title}</h1><p>${sub}</p>
     ${[1,2,3,4,5].map(n => `<button ${n > top_ ? "disabled" : ""} onclick="start(${n})">${n > top_ ? "🔒 " : ""}Level ${n}: Earn ₹${GOAL[n]}${n > 2 ? " • Power Cut" : ""}</button>`).join("")}
-    <button class="back-btn" onclick="location.href='index.html'">← Back to Aaj Kya Banoge?</button>`;
+    <button class="back-btn" onclick="location.href='index.html'">← Back to Kaamchor</button>`;
 }
 
 function start(lv) {

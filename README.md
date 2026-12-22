@@ -1,4 +1,6 @@
-# Aaj Kya Banoge?
+# Kaamchor
+
+> **Aaj kya banoge?**
 
 A browser-based career shift arcade where players experience short shifts in real-world professions — handling their pressure, trade-offs, interruptions, and hard choices.
 

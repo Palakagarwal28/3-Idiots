@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Aaj Kya Banoge? — Pizza Baker</title>
+<title>Kaamchor — Aaj kya banoge?</title>
 <style>
 :root{
   --bg:#f4efe6;--card:#fffaf0;--ink:#231815;--hot:#d7263d;--sun:#ffc43d;
@@ -34,6 +34,80 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .go{background:linear-gradient(180deg,#ffe07d,#ffb703);color:#2b1d14}
 .row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .row-nowrap{display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+/* KAAMCHOR Brand Hero & Arcade Role Cards */
+.kc-hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(155deg,#17234d 0%,#1f3370 55%,#121c3e 100%);
+  color:#fff8eb;border:3px solid #2b1d14;border-radius:22px;
+  padding:16px 14px 14px;margin-bottom:12px;
+  box-shadow:0 7px 0 #2b1d14,0 14px 28px rgba(14,22,51,.3);
+}
+.kc-hero::after{
+  content:"";position:absolute;top:-30px;right:-26px;width:110px;height:110px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,196,61,.26),transparent 70%);
+  pointer-events:none;
+}
+.kc-brand{display:flex;align-items:center;gap:12px}
+.kc-logo{
+  width:72px;height:72px;flex-shrink:0;
+  filter:drop-shadow(0 4px 0 rgba(14,22,51,.65));
+}
+.kc-wordmark{
+  margin:0;font-size:clamp(1.85rem,8vw,2.4rem);font-weight:900;line-height:.95;
+  color:#ffc43d;letter-spacing:.02em;text-transform:uppercase;
+  text-shadow:3px 3px 0 #d7263d,5px 5px 0 #0b1229;
+}
+.kc-tagline{
+  display:inline-flex;align-items:center;gap:5px;margin-top:6px;
+  background:#ffc43d;color:#17234d;font-weight:900;font-size:.82rem;
+  padding:3px 10px;border-radius:999px;border:2px solid #0b1229;
+  box-shadow:0 2px 0 #0b1229;
+}
+.kc-desc{margin:10px 0 8px;font-size:.82rem;line-height:1.38;color:rgba(255,248,235,.88);font-weight:600}
+.kc-stats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kc-chip{
+  display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:900;
+  padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.13);
+  border:1.5px solid rgba(255,196,61,.45);color:#fff8eb;
+}
+.kc-chip.gold{background:#25d98b;color:#082f1e;border-color:#082f1e}
+.kc-badge-bar{
+  height:10px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;
+  margin-top:9px;border:1.5px solid rgba(255,255,255,.28);
+}
+.kc-badge-fill{height:100%;background:linear-gradient(90deg,#ffc43d,#25d98b);transition:width .25s}
+.kc-sec-title{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.76rem;font-weight:900;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--ink);opacity:.8;margin:4px 2px 6px;
+}
+.kc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.kc-card{
+  position:relative;text-align:left;padding:12px 11px;min-height:112px;
+  border-radius:16px;border:2.5px solid #2b1d14;box-shadow:0 4px 0 #2b1d14;
+  display:flex;flex-direction:column;justify-content:space-between;gap:5px;
+}
+.kc-card .kc-ico{font-size:1.75rem;line-height:1}
+.kc-card .kc-name{font-size:.92rem;font-weight:900;line-height:1.15}
+.kc-card .kc-meta{font-size:.69rem;font-weight:800;opacity:.9}
+.kc-card .kc-pill{
+  position:absolute;top:9px;right:9px;font-size:.58rem;font-weight:900;
+  padding:2px 6px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em;
+  background:rgba(255,255,255,.24);border:1.2px solid currentColor;
+}
+.kc-card.pizza{background:linear-gradient(150deg,#ffe07d,#f59e0b);color:#2b1d14}
+.kc-card.forensic{background:linear-gradient(150deg,#22336a,#111a3b);color:#ffc43d}
+.kc-card.market{background:linear-gradient(150deg,#14b8a6,#0f766e);color:#fff8eb}
+.kc-card.police{background:linear-gradient(150deg,#1e4e79,#0f2942);color:#fbd38d}
+.kc-card.soon{
+  background:var(--card);color:var(--ink);opacity:.62;border-style:dashed;
+  box-shadow:none;min-height:84px;
+}
+.kc-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap;
+}
+.kc-note{text-align:center;font-size:.72rem;font-weight:700;opacity:.68;margin-top:10px}
 
 /* Sleek Top Game HUD */
 .hud-bar{
@@ -422,23 +496,89 @@ const stopLoop = () => { if (raf) { cancelAnimationFrame(raf); raf = null; } dra
 /* =========================================================================
    1. MENU
 ========================================================================= */
+const KAAMCHOR_LOGO = `<svg class="kc-logo" viewBox="0 0 96 96" aria-label="Kaamchor emblem">
+  <!-- Rounded arcade shield -->
+  <rect x="6" y="8" width="84" height="82" rx="22" fill="#0d1530" stroke="#ffc43d" stroke-width="5"/>
+  <!-- Clock face (short shift!) -->
+  <circle cx="48" cy="54" r="24" fill="#fff5e1" stroke="#d7263d" stroke-width="4"/>
+  <!-- Clock ticks -->
+  <line x1="48" y1="34" x2="48" y2="39" stroke="#17234d" stroke-width="3" stroke-linecap="round"/>
+  <line x1="68" y1="54" x2="63" y2="54" stroke="#17234d" stroke-width="3" stroke-linecap="round"/>
+  <line x1="28" y1="54" x2="33" y2="54" stroke="#17234d" stroke-width="3" stroke-linecap="round"/>
+  <!-- Cheeky winking eyes on the clock! -->
+  <circle cx="40" cy="52" r="3.2" fill="#17234d"/>
+  <path d="M51 52 Q56 47 61 52" fill="none" stroke="#17234d" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Playful grin -->
+  <path d="M40 62 Q48 69 57 61" fill="none" stroke="#d7263d" stroke-width="3" stroke-linecap="round"/>
+  <!-- Tilted yellow work hard-hat / chef spark cap! -->
+  <path d="M24 38 Q30 16 56 18 Q72 20 74 36 Z" fill="#ffc43d" stroke="#0d1530" stroke-width="3" transform="rotate(-8 48 30)"/>
+  <rect x="20" y="34" width="56" height="8" rx="4" fill="#f59e0b" stroke="#0d1530" stroke-width="2.5" transform="rotate(-8 48 36)"/>
+  <!-- Tiny bolt / spark badge -->
+  <polygon points="72,12 66,24 73,24 68,35 81,20 73,20" fill="#ffc43d" stroke="#d7263d" stroke-width="1.8"/>
+</svg>`;
+
 function menu() {
   stopLoop(); fxStopTimer(); paused = false;
   $("pauseModal").classList.remove("open");
   $("fxModal").classList.remove("open");
-  app.innerHTML = `<div class="row-nowrap">
-    <h1 style="margin:0">Aaj Kya Banoge?</h1>
-    <button id="btnMute" class="icon-btn" onclick="toggleMute()" aria-label="Toggle sound">${save.muted?"🔇":"🔊"}</button>
+  const badgePct = Math.min(100, Math.round((save.points / 200) * 100));
+  const fSolved = Object.values(save.forensic?.cases || {}).filter(c => c.solved).length;
+  const pDone = Object.values(save.stars || {}).filter(s => s > 0).length;
+  const roleCards = [
+    { cls: "pizza", ico: "🍕", name: "Pizza Baker", meta: `5 Shifts • ${pDone}/5 done`, pill: "PLAY", act: "brief()" },
+    { cls: "forensic", ico: "🔍", name: "Forensic", meta: `5 Cases • ${fSolved}/5 solved`, pill: "PLAY", act: "fxMap()" },
+    { cls: "market", ico: "🛒", name: "Supermarket", meta: "3D Bazaar Rush • 5 Lv", pill: "3D", act: "location.href='supermarket.html'" },
+    { cls: "police", ico: "👮", name: "Police", meta: "7 Missions + Chowk", pill: "NEW", act: "location.href='police.html'" },
+    { cls: "soon", ico: "🔧", name: "Mechanic", meta: "Coming soon", pill: "SOON", off: true },
+    { cls: "soon", ico: "👩‍🏫", name: "Teacher", meta: "Coming soon", pill: "SOON", off: true },
+    { cls: "soon", ico: "🧹", name: "Cleaner", meta: "Coming soon", pill: "SOON", off: true },
+    { cls: "soon", ico: "🏪", name: "Shopkeeper", meta: "Coming soon", pill: "SOON", off: true }
+  ];
+  app.innerHTML = `
+  <section class="kc-hero">
+    <div style="display:flex;justify-content:flex-end;position:absolute;top:10px;right:10px;z-index:2">
+      <button id="btnMute" class="icon-btn" onclick="toggleMute()" aria-label="Toggle sound">${save.muted?"🔇":"🔊"}</button>
+    </div>
+    <div class="kc-brand">
+      ${KAAMCHOR_LOGO}
+      <div style="min-width:0;padding-right:38px">
+        <h1 class="kc-wordmark">Kaamchor</h1>
+        <span class="kc-tagline">⚡ Aaj kya banoge?</span>
+      </div>
+    </div>
+    <p class="kc-desc">No excuses — survive one short shift and feel what real jobs are actually like.</p>
+    <div class="kc-stats">
+      <span class="kc-chip">⭐ ${save.points} pts</span>
+      <span class="kc-chip ${save.points>=200?"gold":""}">${save.points>=200?"👨‍🍳 Pro Badge!":`${badgePct}% to Pro Badge`}</span>
+      <span class="kc-chip">🎮 4 / 8 Playable</span>
+    </div>
+    <div class="kc-badge-bar" aria-label="Badge progress"><div class="kc-badge-fill" style="width:${badgePct}%"></div></div>
+  </section>
+
+  <div class="kc-sec-title"><span>Choose Your Shift</span><span>Playable Now</span></div>
+  <div class="kc-grid">
+    ${roleCards.slice(0,4).map(c => `<button class="kc-card ${c.cls}" onclick="${c.act}">
+      <span class="kc-pill">${c.pill}</span>
+      <span class="kc-ico">${c.ico}</span>
+      <div><div class="kc-name">${c.name}</div><div class="kc-meta">${c.meta}</div></div>
+    </button>`).join("")}
   </div>
-  <p>Try a job for one shift. Points: <b>${save.points}</b>${save.points>=200?" 👨‍🍳 Chef badge unlocked!":" (200 unlocks the chef badge)"}</p>
-  <div class="grid">${ROLES.map((r,i)=>{
-    if (i===0) return `<button class="go" onclick="brief()">${r}<br><small>Play • 5 Shifts</small></button>`;
-    if (i===1) return `<button style="background:#17234d;color:#ffc43d;border-color:#17234d" onclick="fxMap()">${r}<br><small>Play • 5 Cases</small></button>`;
-    if (i===3) return `<button style="background:#0f766e;color:#fff5e1;border-color:#2b1d14" onclick="location.href='supermarket.html'">${r}<br><small>Play • 3D Kirana</small></button>`;
-    if (i===5) return `<button style="background:#102a43;color:#fbd38d;border-color:#102a43" onclick="location.href='police.html'">${r}<br><small>Play • 7 Missions</small></button>`;
-    return `<button disabled>${r}<br><small>Coming soon</small></button>`;
-  }).join("")}</div>
-  <p><button onclick="board()">🏆 Leaderboard</button></p><div id="board"></div>`;
+
+  <div class="kc-sec-title" style="margin-top:12px"><span>More Careers</span><span>Coming Soon</span></div>
+  <div class="kc-grid">
+    ${roleCards.slice(4).map(c => `<button class="kc-card ${c.cls}" disabled>
+      <span class="kc-pill">${c.pill}</span>
+      <span class="kc-ico">${c.ico}</span>
+      <div><div class="kc-name">${c.name}</div><div class="kc-meta">${c.meta}</div></div>
+    </button>`).join("")}
+  </div>
+
+  <div class="kc-footer">
+    <button style="flex:1" onclick="board()">🏆 Leaderboard</button>
+    <button style="flex:1;background:#17234d;color:#ffc43d;border-color:#2b1d14" onclick="location.href='chowk.html'">🚦 Chowk Control</button>
+  </div>
+  <div id="board"></div>
+  <p class="kc-note">Kaamchor — Aaj kya banoge? • Career Shift Arcade</p>`;
 }
 
 /* =========================================================================
