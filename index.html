@@ -1,0 +1,2019 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aaj Kya Banoge? — Pizza Baker</title>
+<style>
+:root{
+  --bg:#f4efe6;--card:#fffaf0;--ink:#231815;--hot:#d7263d;--sun:#ffc43d;
+  --ok:#1f9d55;--crust:#d98c2b;--wood:#7a4a22;--navy:#17234d;
+  color-scheme:light dark;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#18141c;--card:#28212e;--ink:#fdf6e9}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0 auto;max-width:480px;padding:10px 12px 26px;
+  background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  background-image:radial-gradient(#e4b97c33 2px,transparent 2.5px);
+  background-size:28px 28px;
+}
+h1{font-size:1.9rem;margin:.12em 0;color:var(--hot);text-shadow:2.5px 2.5px 0 var(--sun);line-height:1.1;letter-spacing:-.02em}
+p{margin:.4em 0;line-height:1.4}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px;margin-top:10px}
+button,input{
+  font:inherit;padding:10px 12px;min-height:44px;min-width:44px;
+  border:2.5px solid #2b1d14;border-radius:12px;background:var(--card);color:var(--ink);
+}
+button{cursor:pointer;box-shadow:0 4px 0 #2b1d14;font-weight:800;transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #2b1d14}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.go{background:linear-gradient(180deg,#ffe07d,#ffb703);color:#2b1d14}
+.row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.row-nowrap{display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+/* Sleek Top Game HUD */
+.hud-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;
+  background:linear-gradient(180deg,#2c1e16,#1e140e);color:#fff7e6;
+  border-radius:14px;padding:6px 8px;margin-bottom:6px;
+  border:2.5px solid #d98c2b;box-shadow:0 4px 12px rgba(0,0,0,.22);
+  font-size:.82rem;font-weight:800;
+}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;
+  background:rgba(255,255,255,.12);white-space:nowrap;
+}
+.pill.lv{background:var(--sun);color:#2b1d14}
+.pill.money{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;box-shadow:inset 0 1px 0 #86efac}
+.pill.danger{background:var(--hot);color:#fff;animation:pulse .6s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.06)}}
+.icon-btn{
+  padding:3px;min-height:36px;min-width:36px;border-radius:10px;font-size:.95rem;
+  background:var(--sun);color:#2b1d14;border:2px solid #2b1d14;box-shadow:0 2px 0 #2b1d14;
+}
+
+.prog-wrap{
+  position:relative;height:21px;background:#3a281d;
+  border:2.5px solid #2b1d14;border-radius:999px;overflow:hidden;margin-bottom:6px;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.35);
+}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b 0%,#facc15 45%,#22c55e 100%);transition:width .22s ease}
+.prog-tick{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.85);pointer-events:none}
+.prog-label{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:.72rem;font-weight:900;color:#fff;text-shadow:0 1px 2px #000d;letter-spacing:.02em;
+}
+#msg{
+  min-height:1.45em;font-weight:800;font-size:.82rem;margin:0 0 6px;
+  padding:5px 10px;border-radius:10px;background:var(--card);
+  border:2px solid #d9b583;color:var(--ink);text-align:center;
+  box-shadow:0 2px 0 rgba(43,29,20,.12);
+}
+
+.canvas-wrap{
+  position:relative;width:100%;border-radius:18px;overflow:hidden;
+  border:4px solid #2b1d14;box-shadow:0 10px 26px rgba(35,20,10,.35);background:#5b331c;
+}
+canvas{display:block;width:100%;height:auto;aspect-ratio:360/480;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.rush-badge{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;
+  border:2px solid #fde047;padding:4px 14px;border-radius:999px;
+  font-size:.78rem;font-weight:900;letter-spacing:.04em;pointer-events:none;display:none;
+  box-shadow:0 4px 14px rgba(0,0,0,.45);
+}
+.rush-badge.show{display:block;animation:pulse .5s infinite alternate}
+
+.shop-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.shop-btn{
+  padding:6px 5px;min-height:50px;font-size:.75rem;line-height:1.18;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:linear-gradient(180deg,#ffe07d,#f5a623);color:#2b1d14;border:2.5px solid #2b1d14;
+}
+.shop-btn small{font-size:.69rem;opacity:.9;font-weight:900}
+.shop-btn.poor{background:linear-gradient(180deg,#cbd5e1,#94a3b8);color:#334155;border-color:#475569;box-shadow:none;opacity:.85}
+.shop-btn.max{background:linear-gradient(180deg,#bbf7d0,#86efac);color:#14532d;border-color:#15803d;box-shadow:none}
+
+.legend{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px;font-size:.69rem;font-weight:700}
+.legend span{background:var(--card);border:1.5px solid #c9a676;border-radius:999px;padding:2px 8px;color:var(--ink)}
+
+.card{
+  background:var(--card);color:var(--ink);border:3px solid #2b1d14;
+  border-radius:18px;padding:18px;box-shadow:0 8px 0 rgba(43,29,20,.2);text-align:center;
+}
+.stars-big{font-size:2.9rem;letter-spacing:5px;margin:4px 0}
+.stars-big .on{color:#ffc43d;text-shadow:0 2.5px 0 #9a6000;display:inline-block;animation:popIn .35s both}
+.stars-big .on:nth-child(2){animation-delay:.12s}
+.stars-big .on:nth-child(3){animation-delay:.24s}
+.stars-big .off{color:rgba(43,29,20,.18)}
+@keyframes popIn{from{transform:scale(0) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin:12px 0;text-align:left}
+.stat-box{background:var(--bg);border:2px solid #d4b082;border-radius:11px;padding:8px 10px;font-size:.82rem;font-weight:800;display:flex;justify-content:space-between}
+
+.modal-bg{
+  position:fixed;inset:0;z-index:50;background:rgba(20,14,10,.72);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:100%;max-width:340px;background:var(--card);color:var(--ink);
+  border:4px solid #2b1d14;border-radius:20px;padding:18px;text-align:center;
+  display:flex;flex-direction:column;gap:8px;box-shadow:0 16px 36px rgba(0,0,0,.45);
+}
+.stop-g:hover{filter:brightness(1.06)}
+.board-list{background:var(--card);border:2px solid #2b1d14;border-radius:12px;padding:8px 12px;margin-top:8px}
+.board-list p{margin:4px 0;font-weight:700;font-size:.9rem}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* =========================================================================
+   FORENSIC INVESTIGATOR — Scoped Detective Desk Theme (.fx-*)
+   Navy #17234d | Paper #fbe6c2 | Stamp Red #d7263d | Evidence Yellow #ffc43d
+========================================================================= */
+.fx-wrap{
+  background:#17234d;color:#fbe6c2;border:3px solid #ffc43d;border-radius:18px;
+  padding:12px;box-shadow:0 10px 26px rgba(10,16,38,.36);
+}
+.fx-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.fx-badge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+  font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.3px;
+}
+.fx-by{background:#ffc43d;color:#0e1633;border:1.5px solid #0e1633}
+.fx-br{background:#d7263d;color:#fff}
+.fx-bg{background:#1e824c;color:#fff}
+.fx-bn{background:#22336a;color:#fbe6c2;border:1px solid rgba(251,230,194,.3)}
+.fx-bp{background:#e6c999;color:#17234d}
+.fx-btn-y{background:#ffc43d;color:#0e1633;border:2px solid #0e1633;box-shadow:0 3px 0 #0e1633;font-weight:900}
+.fx-btn-r{background:#d7263d;color:#fff;border:2px solid #590a14;box-shadow:0 3px 0 #590a14;font-weight:900;text-transform:uppercase}
+.fx-btn-p{background:#fbe6c2;color:#17234d;border:2px solid #17234d;box-shadow:0 3px 0 #0e1633;font-weight:800}
+
+/* Corkboard Case Map */
+.fx-cork{
+  position:relative;border-radius:16px;padding:14px 10px 18px;
+  border:7px solid #593318;overflow:hidden;
+  background:radial-gradient(rgba(40,20,6,.25) 1px,transparent 1.2px) 0 0/16px 16px,linear-gradient(135deg,#8c5a32,#744726);
+  box-shadow:inset 0 0 34px rgba(32,16,4,.55);
+}
+.fx-cork-head{
+  position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;
+  background:#fff3da;color:#17234d;padding:9px 11px;border-radius:9px;border:2px solid #c9a66b;margin-bottom:14px;
+  box-shadow:0 4px 10px rgba(0,0,0,.3);transform:rotate(-.6deg);
+}
+.fx-cork-head h2{margin:0;font-family:"Courier New",monospace;font-size:1rem;font-weight:900}
+.fx-str-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.fx-folders{position:relative;z-index:2;display:flex;flex-direction:column;gap:18px}
+.fx-folder{
+  position:relative;width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+  padding:18px 12px 12px;border-radius:6px 12px 12px 12px;
+  background:linear-gradient(180deg,#fcebc8,#f1d198);color:#1e2438;
+  border:2px solid #b58c4c;box-shadow:0 6px 12px rgba(24,12,4,.46);
+}
+.fx-folder::before{
+  content:attr(data-tab);position:absolute;top:-12px;left:10px;padding:1px 9px;
+  font-family:"Courier New",monospace;font-size:.62rem;font-weight:900;
+  background:#e9c586;border:2px solid #b58c4c;border-bottom:none;border-radius:6px 6px 0 0;color:#17234d;
+}
+.fx-folder:nth-child(odd){transform:rotate(-.9deg)}
+.fx-folder:nth-child(even){transform:rotate(.9deg)}
+.fx-folder.locked{background:linear-gradient(180deg,#cbbfaa,#a89b87);border-color:#6b6154;color:#3a3630}
+.fx-folder.locked::before{background:#b5a994;border-color:#6b6154}
+.fx-pin{
+  position:absolute;top:-8px;left:50%;transform:translateX(-50%);
+  width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ff6b7a,#d7263d 62%,#7d0c1c);
+  border:1.5px solid #590a14;box-shadow:0 3px 4px rgba(0,0,0,.45);
+}
+.fx-folder.locked .fx-pin{background:#6b7280;border-color:#20242c}
+.fx-ftitle{font-family:Georgia,serif;font-size:1.02rem;font-weight:800;color:#17234d;margin:2px 0}
+.fx-fmeta{font-size:.74rem;color:#52596e;font-weight:700;margin-bottom:6px}
+
+/* Stepper & Briefing */
+.fx-steps{display:flex;gap:4px;margin-bottom:10px}
+.fx-step{
+  flex:1;padding:5px 2px;border-radius:8px;text-align:center;font-size:.6rem;font-weight:900;text-transform:uppercase;
+  background:rgba(251,230,194,.12);color:rgba(251,230,194,.7);border:1.5px solid rgba(251,230,194,.2);
+}
+.fx-step.on{background:#ffc43d;color:#0e1633;border-color:#0e1633}
+.fx-step.done{background:#d9f3e4;color:#1e824c;border-color:#1e824c}
+.fx-paper{
+  background:linear-gradient(90deg,#f3d7a4 0%,#fbe6c2 10%,#fff3da 100%);
+  color:#1e2438;border:2.5px solid #c9a66b;border-radius:14px;padding:14px;
+}
+.fx-story{
+  font-size:.88rem;line-height:1.45;background:rgba(255,255,255,.58);
+  border-left:4px solid #d7263d;padding:9px 11px;border-radius:0 8px 8px 0;margin:8px 0 10px;
+}
+.fx-mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;margin:8px 0 12px}
+.fx-mini{background:#fff8eb;border:1.5px solid #c9a66b;border-radius:10px;padding:6px 4px;text-align:center}
+.fx-mini svg{width:50px;height:50px;border-radius:50%;display:block;margin:0 auto 3px}
+
+/* Scene Search */
+.fx-scene-hud{
+  display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;
+  background:#0e1633;border:2px solid #c9a66b;border-radius:12px;padding:6px 8px;margin-bottom:7px;
+}
+.fx-timer{
+  font-family:"Courier New",monospace;font-weight:900;font-size:.98rem;
+  background:#fbe6c2;color:#17234d;padding:4px 10px;border-radius:9px;min-width:66px;text-align:center;
+}
+.fx-timer.danger{background:#d7263d;color:#fff;animation:pulse .65s infinite alternate}
+.fx-tut{
+  background:#ffc43d;color:#0e1633;border:2px solid #0e1633;border-radius:10px;
+  padding:6px 9px;font-size:.78rem;font-weight:800;margin-bottom:7px;
+}
+.fx-viewport{
+  position:relative;width:100%;border-radius:14px;border:3px solid #ffc43d;
+  background:#0d1329;overflow:hidden;
+}
+.fx-viewport.zoomed{overflow:auto}
+.fx-stage{position:relative;width:100%;aspect-ratio:800/480;min-height:220px}
+.fx-viewport.zoomed .fx-stage{width:170%}
+.fx-svg{display:block;width:100%;height:100%;user-select:none}
+.fx-item{cursor:pointer}
+.fx-item.hinted .fx-ring{opacity:1!important;animation:fxPulse .75s infinite}
+@keyframes fxPulse{0%,100%{r:28;stroke-opacity:1;stroke-width:5}50%{r:44;stroke-opacity:.35;stroke-width:2}}
+.fx-rip{
+  position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;
+  border:4px solid #d7263d;background:rgba(215,38,61,.26);pointer-events:none;z-index:20;
+  animation:fxRip .55s ease-out forwards;
+}
+@keyframes fxRip{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+.fx-pen{
+  position:absolute;font-family:"Courier New",monospace;font-weight:900;font-size:.9rem;
+  color:#fff;background:#d7263d;padding:2px 6px;border-radius:7px;pointer-events:none;z-index:21;
+  transform:translate(-50%,-100%);animation:fxUp .7s ease-out forwards;
+}
+@keyframes fxUp{from{transform:translate(-50%,-80%);opacity:1}to{transform:translate(-50%,-180%);opacity:0}}
+.fx-fly{position:fixed;z-index:200;width:40px;height:40px;pointer-events:none;filter:drop-shadow(0 5px 10px rgba(0,0,0,.45))}
+.fx-stoast{
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:25;
+  background:#0e1633;color:#ffc43d;border:2px solid #ffc43d;padding:4px 11px;border-radius:999px;
+  font-size:.74rem;font-weight:800;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s;
+}
+.fx-stoast.show{opacity:1}
+.fx-tray{background:#fbe6c2;color:#17234d;border:2.5px solid #c9a66b;border-radius:12px;padding:8px;margin-top:8px}
+.fx-tray-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px}
+.fx-slot{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:52px;padding:4px 2px;border-radius:9px;background:#fff3da;border:1.5px solid #c9a66b;
+  font-size:.62rem;font-weight:800;text-align:center;line-height:1.1;
+}
+.fx-slot svg{width:26px;height:26px;margin-bottom:2px}
+.fx-slot.found{background:#d9f3e4;border-color:#1e824c;color:#1e824c;text-decoration:line-through}
+.fx-slot.found::after{content:"✓";position:absolute;top:1px;right:4px;font-size:.78rem;font-weight:900}
+
+/* Lab & Evidence Bags */
+.fx-bags{display:grid;grid-template-columns:1fr;gap:9px;margin:10px 0}
+.fx-bag{
+  position:relative;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:20px 10px 12px;border-radius:12px;background:rgba(255,255,255,.12);
+  border:2px solid rgba(255,255,255,.45);color:#fbe6c2;
+}
+.fx-bag::before{
+  content:"EVIDENCE";position:absolute;top:0;left:0;right:0;padding:2px 0;
+  background:#ffc43d;color:#0e1633;font-family:"Courier New",monospace;font-size:.6rem;font-weight:900;letter-spacing:1.4px;
+  border-radius:9px 9px 0 0;
+}
+.fx-bag.done{border-color:#46d687;background:rgba(30,130,76,.28)}
+.fx-bag.planted{border-color:#d7263d;background:rgba(215,38,61,.28)}
+.fx-bag-in{background:#fbe6c2;color:#17234d;width:100%;border-radius:8px;padding:9px;border:1.5px solid #c9a66b;margin:4px 0 6px}
+.fx-trait-pill{margin-top:5px;background:#ffc43d;color:#0e1633;font-size:.76rem;font-weight:800;padding:4px 8px;border-radius:7px}
+.fx-trait-pill.dis{background:#d7263d;color:#fff;text-decoration:line-through}
+
+/* Suspects & Mini-tasks */
+.fx-legend{background:#fff3da;color:#17234d;border:2px solid #ffc43d;border-radius:12px;padding:9px 10px;margin-bottom:9px}
+.fx-suspects{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
+.fx-scard{
+  background:#fbe6c2;color:#1e2438;border:2.5px solid #c9a66b;border-radius:13px;padding:10px;
+  display:flex;flex-direction:column;gap:7px;
+}
+.fx-scard.sel{border-color:#d7263d;box-shadow:0 0 0 3px rgba(215,38,61,.35)}
+.fx-shead{display:flex;align-items:center;gap:9px;cursor:pointer}
+.fx-shead svg{width:56px;height:56px;border-radius:10px;background:#17234d;border:2px solid #c9a66b;flex-shrink:0}
+.fx-traits{display:flex;flex-wrap:wrap;gap:4px}
+.fx-tchip{font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:7px;background:#e6c999}
+.fx-tchip.match{background:#ffc43d;color:#0e1633;border:1px solid #0e1633}
+.fx-tchip.dis{background:#ffd7dc;color:#a6182c;text-decoration:line-through}
+.fx-qrow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fx-qbtn{background:#17234d;color:#fbe6c2;padding:8px;font-size:.74rem;min-height:44px}
+.fx-qbtn.asked{background:#e6c999;color:#17234d}
+.fx-stmt{background:#fff9ee;border-left:4px solid #17234d;padding:7px 9px;border-radius:0 7px 7px 0;font-size:.78rem;line-height:1.38}
+.fx-stmt.lie{border-left-color:#d7263d;background:#ffe9ec}
+.fx-stmt.proof{border-left-color:#1e824c;background:#d9f3e4}
+
+.fx-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.fx-opt{background:#fff3da;border:2px solid #c9a66b;border-radius:11px;padding:7px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.75rem;color:#17234d}
+.fx-opt svg{width:76px;height:76px}
+.fx-opt.bad{border-color:#d7263d;background:#ffdce0}
+.fx-opt.ok{border-color:#1e824c;background:#d9f3e4}
+.fx-strips{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.fx-strip{width:100%;display:flex;justify-content:space-between;align-items:center;background:#fff9ec;color:#1e2438;border:2px dashed #c9a66b;border-radius:7px;padding:10px 12px;font-family:"Courier New",monospace;font-size:.82rem;font-weight:800;text-align:left}
+.fx-strip.sel{background:#ffe8a3;border:2.5px solid #17234d}
+.fx-strip.ok{background:#d9f3e4;border:2px solid #1e824c}
+.fx-stamp-bg{position:fixed;inset:0;z-index:160;display:none;align-items:center;justify-content:center;background:rgba(14,22,51,.72);pointer-events:none}
+.fx-stamp-bg.show{display:flex}
+.fx-stamp{
+  font-family:"Courier New",monospace;font-size:clamp(38px,12vw,64px);font-weight:900;letter-spacing:5px;
+  padding:10px 24px;border:8px solid #d7263d;border-radius:14px;color:#d7263d;background:rgba(251,230,194,.95);
+  transform:rotate(-11deg);animation:fxSlam .4s cubic-bezier(.22,1.35,.36,1) forwards;
+}
+.fx-stamp.ok{border-color:#1e824c;color:#1e824c}
+@keyframes fxSlam{from{transform:rotate(-18deg) scale(2.4);opacity:0}to{transform:rotate(-11deg) scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="pauseModal" class="modal-bg" role="dialog" aria-modal="true" aria-label="Paused">
+  <div class="modal">
+    <h2 style="margin:0;color:var(--hot)">⏸ Shift Paused</h2>
+    <p id="pauseInfo" style="margin:0;font-weight:700;font-size:.9rem"></p>
+    <button class="go" onclick="togglePause(false)">▶ Resume Shift</button>
+    <button onclick="togglePause(false);start()">↻ Restart Level</button>
+    <button onclick="togglePause(false);brief()">🗺 Pizza Land Map</button>
+    <button onclick="togglePause(false);menu()">All Jobs</button>
+  </div>
+</div>
+<div id="fxModal" class="modal-bg" role="dialog" aria-modal="true"><div id="fxModalSheet" class="modal" style="max-width:440px;background:#fbe6c2;color:#17234d;border-color:#17234d;max-height:92dvh;overflow-y:auto"></div></div>
+<div id="fxStampBg" class="fx-stamp-bg" aria-hidden="true"><div id="fxStamp" class="fx-stamp">SOLVED</div></div>
+
+<script>
+// Backend: run schema.sql in Supabase, then paste your project URL and PUBLIC key below.
+// Never put the secret/service_role key here.
+const SUPABASE_URL = "", SUPABASE_KEY = "";
+
+const ITEMS = {"🍅":"Sauce","🧀":"Cheese","🍄":"Mushroom","🫑":"Capsicum","🧅":"Onion","🌽":"Corn"};
+const ROLES = ["🍕 Pizza Baker","🔍 Forensic","🔧 Mechanic","🛒 Supermarket","👩‍🏫 Teacher","👮 Police","🧹 Cleaner","🏪 Shopkeeper"];
+
+const LEVELS = [
+  null,
+  { target: 4,  gap: 4.0, name: "Morning Prep",  challenge: "Basics",          types: ["regular"],                          rush: null,     drive: false },
+  { target: 6,  gap: 3.6, name: "Campus Crowd",  challenge: "Hungry students", types: ["regular","student"],                rush: null,     drive: false },
+  { target: 8,  gap: 3.3, name: "Family Dinner", challenge: "Families (4×)",   types: ["regular","student","family"],       rush: null,     drive: false },
+  { target: 10, gap: 3.0, name: "VIP Evening",   challenge: "VIPs (2× ₹)",     types: ["regular","student","family","vip"], rush: null,     drive: false },
+  { target: 12, gap: 2.6, name: "Lunch Rush!",   challenge: "Lunch rush, 15s", types: ["regular","student","family","vip"], rush: [58, 43], drive: true  }
+];
+const TARGET = LEVELS.map(l => l ? l.target : 0);
+
+const CUST_TYPES = {
+  regular: { label: "Regular", shirt: "#2f80ed", hair: "#3d2518", skin: "#f0b98d", orders: [1, 2], patience: 35, pay: 10 },
+  student: { label: "Student", shirt: "#0ea5e9", hair: "#1f1d2b", skin: "#d99b6c", orders: [1],    patience: 19, pay: 10 },
+  family:  { label: "Family",  shirt: "#ea580c", hair: "#4a2c1d", skin: "#e8af84", orders: [4],    patience: 56, pay: 12 },
+  vip:     { label: "VIP",     shirt: "#6d28d9", hair: "#1e1620", skin: "#c98b5b", orders: [1, 2], patience: 21, pay: 20 }
+};
+const REGULAR_PALETTE = [
+  { shirt: "#2f80ed", hair: "#3d2518", skin: "#f2be94" },
+  { shirt: "#e11d48", hair: "#1e1816", skin: "#d99b6c" },
+  { shirt: "#0d9488", hair: "#5a3420", skin: "#f6c9a5" },
+  { shirt: "#d97706", hair: "#27272a", skin: "#c68658" }
+];
+
+const app = document.getElementById("app");
+const $ = id => document.getElementById(id);
+const reducedMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+const isReduced = () => !!(reducedMQ && reducedMQ.matches);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+let save = { points: 0, best: 0, played: false, level: 1, stars: {}, muted: false, forensic: { unlockedCase: 1, cases: {} } };
+try {
+  const raw = JSON.parse(localStorage.getItem("akb"));
+  if (raw) save = { ...save, ...raw, forensic: { unlockedCase: 1, cases: {}, ...(raw.forensic || {}) } };
+} catch (e) {}
+const persist = () => { try { localStorage.setItem("akb", JSON.stringify(save)); } catch (e) {} };
+
+// Audio
+let actx = null;
+const beep = (f, d = .07, type = "triangle", vol = .055, delay = 0) => {
+  if (save.muted) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime + delay, o = actx.createOscillator(), gn = actx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    gn.gain.setValueAtTime(vol, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(gn); gn.connect(actx.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+};
+const sfx = {
+  pop:   () => beep(640, .05, "sine", .045),
+  cash:  () => { beep(900, .06, "triangle", .06); beep(1200, .1, "sine", .06, .045); },
+  buy:   () => { beep(523, .08, "triangle", .07); beep(784, .14, "triangle", .07, .07); },
+  angry: () => { beep(170, .14, "sawtooth", .05); beep(130, .16, "square", .04, .06); },
+  boom:  () => { beep(140, .2, "sawtooth", .07); beep(95, .25, "triangle", .06, .05); },
+  horn:  () => { beep(390, .08, "sawtooth", .035); beep(490, .1, "sawtooth", .035, .07); },
+  win:   () => { beep(523, .14, "triangle", .07); beep(659, .14, "triangle", .07, .1); beep(784, .25, "triangle", .08, .2); },
+  lose:  () => { beep(220, .2, "sawtooth", .06); beep(165, .25, "triangle", .06, .12); }
+};
+function toggleMute() {
+  save.muted = !save.muted; persist();
+  const b = $("btnMute"); if (b) b.textContent = save.muted ? "🔇" : "🔊";
+  if (!save.muted) sfx.pop();
+}
+
+let g, raf = null, lastTs = 0, lv = 1, paused = false;
+const stopLoop = () => { if (raf) { cancelAnimationFrame(raf); raf = null; } drag = null; };
+
+/* =========================================================================
+   1. MENU
+========================================================================= */
+function menu() {
+  stopLoop(); fxStopTimer(); paused = false;
+  $("pauseModal").classList.remove("open");
+  $("fxModal").classList.remove("open");
+  app.innerHTML = `<div class="row-nowrap">
+    <h1 style="margin:0">Aaj Kya Banoge?</h1>
+    <button id="btnMute" class="icon-btn" onclick="toggleMute()" aria-label="Toggle sound">${save.muted?"🔇":"🔊"}</button>
+  </div>
+  <p>Try a job for one shift. Points: <b>${save.points}</b>${save.points>=200?" 👨‍🍳 Chef badge unlocked!":" (200 unlocks the chef badge)"}</p>
+  <div class="grid">${ROLES.map((r,i)=>{
+    if (i===0) return `<button class="go" onclick="brief()">${r}<br><small>Play • 5 Shifts</small></button>`;
+    if (i===1) return `<button style="background:#17234d;color:#ffc43d;border-color:#17234d" onclick="fxMap()">${r}<br><small>Play • 5 Cases</small></button>`;
+    if (i===3) return `<button style="background:#0f766e;color:#fff5e1;border-color:#2b1d14" onclick="location.href='supermarket.html'">${r}<br><small>Play • 3D Kirana</small></button>`;
+    if (i===5) return `<button style="background:#102a43;color:#fbd38d;border-color:#102a43" onclick="location.href='police.html'">${r}<br><small>Play • 7 Missions</small></button>`;
+    return `<button disabled>${r}<br><small>Coming soon</small></button>`;
+  }).join("")}</div>
+  <p><button onclick="board()">🏆 Leaderboard</button></p><div id="board"></div>`;
+}
+
+/* =========================================================================
+   2. LEVEL MAP — Winding Crust Road (Pizza Land)
+========================================================================= */
+function brief() {
+  stopLoop(); paused = false;
+  const top = save.level || 1, got = save.stars || {};
+  const spots = [[80,500],[255,410],[110,310],[260,205],[140,100]];
+  const e = (x,y,t,z=28) => `<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle">${t}</text>`;
+  const road = "M180 580C60 560 40 520 80 490S270 450 255 400S90 360 110 300S280 250 260 195S110 140 140 90S220 30 200 0";
+  const path = (col,w,dash="") => `<path d="${road}" fill="none" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
+  const stops = spots.map(([x,y],i) => {
+    const n = i + 1, open = n <= top, L = LEVELS[n];
+    return `<g class="stop-g" ${open?`role="button" tabindex="0" style="cursor:pointer" onclick="lv=${n};start()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lv=${n};start()}"`:""} aria-label="Level ${n}, ${L.challenge}, serve ${L.target}${open?"":", locked"}">
+      <circle cx="${x}" cy="${y+4}" r="31" fill="#0003"/>
+      <circle cx="${x}" cy="${y}" r="31" fill="${open?"#d98c2b":"#8d8d8d"}" stroke="#2b1d14" stroke-width="2.5"/>
+      <circle cx="${x}" cy="${y}" r="24" fill="${open?"#ffd75e":"#c4c4c4"}"/>
+      ${open?[[-13,-8],[12,-11],[14,10],[-11,12]].map(([p,q])=>`<circle cx="${x+p}" cy="${y+q}" r="4.8" fill="#c62828"/>`).join(""):""}
+      <text x="${x}" y="${y+8}" font-size="22" font-weight="800" text-anchor="middle" fill="#2b1d14">${open?n:"🔒"}</text>
+      ${[0,1,2].map(k=>`<text x="${x-20+k*20}" y="${y-36-(k==1?6:0)}" font-size="20" text-anchor="middle" fill="${k<(got[n]||0)?"#ffc43d":"#fff"}" stroke="#6b3c14" stroke-width="1.2">★</text>`).join("")}
+      <rect x="${x-46}" y="${y+33}" width="92" height="29" rx="10" fill="#fffaf0" stroke="#2b1d14" stroke-width="1.8"/>
+      <text x="${x}" y="${y+45}" font-size="10.5" font-weight="800" text-anchor="middle" fill="#2b1d14">Serve ${L.target}</text>
+      <text x="${x}" y="${y+57}" font-size="8.5" font-weight="800" text-anchor="middle" fill="#d7263d">${L.challenge}</text>
+    </g>`;
+  }).join("");
+  app.innerHTML = `<div class="row-nowrap">
+    <h1 style="margin:0">Pizza Land</h1>
+    <button id="btnMute" class="icon-btn" onclick="toggleMute()" aria-label="Toggle sound">${save.muted?"🔇":"🔊"}</button>
+  </div>
+  <p>Drag to move, carry hot pizzas to the counter, collect stacked cash, clean tables &amp; step on pads to upgrade.</p>
+  <svg viewBox="0 0 360 580" style="width:100%;border-radius:18px;background:#8ccf5a;border:4px solid #2b1d14;box-shadow:0 8px 20px rgba(0,0,0,.22)">
+    <path d="M0 250C90 215 190 285 360 235V280C200 330 90 260 0 295Z" fill="#d7452f"/>
+    ${path("#2b1d14",50)}${path("#c98532",45)}${path("#f6d7a8",33)}${path("#ffd75e",4,"3 15")}
+    ${e(45,80,"🌿",44)}${e(305,90,"🍄",40)}${e(55,205,"🧄")}${e(320,320,"🫑",36)}
+    ${e(40,420,"🍅",40)}${e(315,505,"🧀",40)}${e(180,460,"🫒")}${e(300,150,"🌿",36)}
+    ${e(235,545,"🍕",34)}${e(205,45,"🏠",44)}
+    ${stops}
+  </svg>
+  <p><button onclick="menu()">← All Jobs</button></p>`;
+}
+
+/* =========================================================================
+   3. FLOOR GEOMETRY & GAME STATE (Logical 360×480, rendered 2× DPR crisp!)
+========================================================================= */
+const S = {
+  oven: [70, 96],
+  counter: [182, 198],
+  cash: [302, 200],
+  bag: [312, 118],
+  worker: [192, 112],
+  tablePad: [56, 178],
+  door: [340, 304]
+};
+// 5 crisp spaced queue slots along the red runner carpet
+const Q_SLOTS = [[256, 306], [206, 306], [156, 306], [106, 306], [56, 306]];
+const keys = {};
+let drag = null;
+
+onkeydown = e => {
+  keys[e.key] = 1;
+  if (e.key.startsWith("Arrow") && $("floor")) e.preventDefault();
+  if ((e.key === "p" || e.key === "P" || e.key === "Escape") && $("floor") && g && !g.ended) togglePause(!paused);
+};
+onkeyup = e => delete keys[e.key];
+onpointerup = onpointercancel = () => drag = null;
+
+const tablePrice = () => 40 + (g.tables.length - 2) * 30;
+const makeTable = idx => ({ x: 64 + idx * 80, y: 410, dirty: false, eat: 0, eatMax: 4, cleanProg: 0, customer: null });
+const near = (x, y, rad = 46) => Math.hypot(g.x - x, g.y - y) < rad;
+
+function start() {
+  stopLoop(); paused = false;
+  const L = LEVELS[lv];
+  g = {
+    time: 90, ended: false,
+    x: 182, y: 150, vx: 0, vy: 0, lagX: 0, step: 0, facing: 1,
+    held: 0, cap: 3, cost: 20,
+    oven: 2, stock: 1, money: 0, earned: 0, pile: 0,
+    served: 0, lost: 0, after: 0,
+    queue: [], diners: [], leavers: [],
+    tables: [makeTable(0), makeTable(1)],
+    helper: null, on: "", padProg: 0, padTarget: "",
+    pops: [], coins: [], confetti: [], dust: [],
+    bake: 0, sell: 0, next: 0.7, move: 0,
+    wasBroken: false, broken: false, rushOn: false,
+    car: null, carTimer: 7, dustTimer: 0,
+    nextId: 1, hudSig: "", shopSig: ""
+  };
+  spawnCustomer();
+
+  app.innerHTML = `
+  <div class="hud-bar">
+    <span class="pill lv" id="hLv">L${lv}</span>
+    <span class="pill" id="hTime">⏱ 90s</span>
+    <span class="pill money" id="hMoney">₹0</span>
+    <span class="pill" id="hBag">🍕 0/3</span>
+    <button id="btnMute" class="icon-btn" onclick="toggleMute()" aria-label="Toggle sound">${save.muted?"🔇":"🔊"}</button>
+    <button class="icon-btn" onclick="togglePause(true)" aria-label="Pause">⏸</button>
+  </div>
+  <div class="prog-wrap">
+    <div id="pFill" class="prog-fill"></div>
+    <div class="prog-tick" style="left:${(L.target/(L.target+4))*100}%"></div>
+    <div class="prog-tick" style="left:${((L.target+2)/(L.target+4))*100}%"></div>
+    <div id="pLbl" class="prog-label">0 / ${L.target} served</div>
+  </div>
+  <div id="msg">Grab hot pizzas at the oven → drop on counter!</div>
+  <div class="canvas-wrap">
+    <div id="rushBadge" class="rush-badge">🔥 LUNCH RUSH! 15s</div>
+    <canvas id="floor" width="720" height="960" aria-label="Pizza shop floor"></canvas>
+  </div>
+  <div id="shopStrip" class="shop-strip"></div>
+  <div class="legend">
+    <span>🔵 Student</span>
+    <span>🟠 Family 4×</span>
+    <span>👑 VIP 2×₹</span>
+    <span>Drag / Arrows / WASD</span>
+  </div>
+  <p class="row" style="margin-top:8px">
+    <button onclick="brief()">← Levels</button>
+    <button onclick="menu()">All Jobs</button>
+  </p>`;
+
+  const c = $("floor");
+  c.onpointerdown = e => {
+    if (paused || g.ended) return;
+    drag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+    if (c.setPointerCapture) try { c.setPointerCapture(e.pointerId); } catch (_) {}
+  };
+  c.onpointermove = e => {
+    if (drag) { drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y; }
+  };
+
+  updateHUD(true);
+  lastTs = performance.now();
+  const loopFn = now => {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+    if (g && !g.ended && $("floor")) {
+      if (!paused) tick(dt);
+      draw();
+      raf = requestAnimationFrame(loopFn);
+    }
+  };
+  raf = requestAnimationFrame(loopFn);
+}
+
+function togglePause(state) {
+  if (!g || g.ended) return;
+  paused = state;
+  const m = $("pauseModal");
+  if (paused) {
+    $("pauseInfo").textContent = `Level ${lv} • Served ${g.served}/${TARGET[lv]} • ₹${g.money} • ${Math.ceil(g.time)}s left`;
+    m.classList.add("open");
+  } else { m.classList.remove("open"); lastTs = performance.now(); }
+}
+
+const say = t => { const el = $("msg"); if (el && el.textContent !== t) el.textContent = t; };
+const pop = (t, x, y, col = "#15803d") => g.pops.push({ t, x, y, col, life: 1 });
+const spawnCoins = (x, y, tx, ty, n = 4) => {
+  for (let i = 0; i < n; i++) g.coins.push({ x: x + (i - 1) * 7, y, tx, ty, t: -i * 0.05, dur: 0.55 });
+};
+const spawnConfetti = (x, y, n = 14) => {
+  if (isReduced()) return;
+  const cols = ["#ffc43d", "#d7263d", "#22c55e", "#3b82f6", "#fff"];
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, spd = 55 + Math.random() * 110;
+    g.confetti.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 45, col: cols[i % cols.length], t: 0, dur: 0.65 });
+  }
+};
+
+function spawnCustomer() {
+  if (g.queue.length >= 5) return;
+  const typeKey = pick(LEVELS[lv].types);
+  const spec = CUST_TYPES[typeKey];
+  const pal = typeKey === "regular" ? pick(REGULAR_PALETTE) : spec;
+  const ord = pick(spec.orders);
+  g.queue.push({
+    id: g.nextId++, type: typeKey, spec, pal,
+    ordered: ord, remaining: ord,
+    patience: spec.patience, maxPatience: spec.patience,
+    x: S.door[0], y: S.door[1],
+    bounce: Math.random() * 6, moving: true, waitTable: false, mood: "ok", tableIdx: -1
+  });
+}
+
+function tryBuy(pad) {
+  const price = pad === "bag" ? g.cost : pad === "table" ? tablePrice() : 60;
+  const sold = pad === "table" ? g.tables.length >= 4 : pad === "worker" && !!g.helper;
+  if (sold) { say("Already maxed out!"); return false; }
+  if (g.money < price) { sfx.angry(); say(`Need ₹${price} for ${pad}!`); return false; }
+  g.money -= price; sfx.buy();
+  if (pad === "bag") {
+    g.cap++; g.cost += 20;
+    spawnConfetti(...S.bag, 14); pop("Cap " + g.cap + "!", S.bag[0], S.bag[1] - 12, "#15803d");
+    say(`Bag upgraded! Carry up to ${g.cap} pizzas.`);
+  }
+  if (pad === "table") {
+    const nt = makeTable(g.tables.length); g.tables.push(nt);
+    spawnConfetti(nt.x, nt.y, 18); pop("New Table!", nt.x, nt.y - 20, "#15803d");
+    say("New dining table unlocked!");
+  }
+  if (pad === "worker") {
+    g.helper = { x: 192, y: 152, held: 0, step: 0, lagX: 0 };
+    spawnConfetti(192, 152, 18); pop("Hired!", 192, 130, "#15803d");
+    say("Worker hired! They clean, carry & grab cash.");
+  }
+  updateHUD(true); return true;
+}
+
+/* =========================================================================
+   4. TICK (GAME LOOP)
+========================================================================= */
+function tick(dt) {
+  const L = LEVELS[lv];
+  g.time -= dt;
+  if (g.time <= 0) return finish();
+
+  const rush = !!(L.rush && g.time <= L.rush[0] && g.time > L.rush[1]);
+  if (rush !== g.rushOn) {
+    g.rushOn = rush;
+    const rb = $("rushBadge"); if (rb) rb.classList.toggle("show", rush);
+    if (rush) { sfx.horn(); say("🔥 LUNCH RUSH! Serve fast!"); }
+  }
+
+  // Movement
+  let dx = (keys.ArrowRight || keys.d || keys.D || 0) - (keys.ArrowLeft || keys.a || keys.A || 0);
+  let dy = (keys.ArrowDown || keys.s || keys.S || 0) - (keys.ArrowUp || keys.w || keys.W || 0);
+  if (drag && Math.hypot(drag.dx, drag.dy) > 8) { dx = drag.dx; dy = drag.dy; }
+  const dm = Math.hypot(dx, dy);
+  if (dm > 0) {
+    const nx = dx / dm, ny = dy / dm;
+    g.vx = nx * 188; g.vy = ny * 188;
+    g.x = Math.min(338, Math.max(22, g.x + g.vx * dt));
+    g.y = Math.min(458, Math.max(114, g.y + g.vy * dt));
+    if (Math.abs(nx) > 0.15) g.facing = Math.sign(nx);
+    g.step += dt * 13;
+    if (!isReduced() && (g.dustTimer -= dt) <= 0) {
+      g.dustTimer = 0.11;
+      g.dust.push({ x: g.x, y: g.y + 18, r: 4, life: 0.35 });
+    }
+  } else { g.vx = 0; g.vy = 0; }
+  g.lagX += (-g.vx * 0.032 - g.lagX) * Math.min(1, dt * 10);
+
+  // Oven breakdown surprise
+  const broken = g.time <= 45 && g.time > 37;
+  g.broken = broken;
+  if (broken && !g.wasBroken) { sfx.boom(); say("💥 Oven broke! Clean tables & grab cash!"); }
+  if (!broken && g.wasBroken) { sfx.buy(); say("✅ Oven fixed! Serve someone for a +20 bonus!"); }
+  g.wasBroken = broken;
+
+  const bakeGap = lv >= 4 ? 0.92 : 1.02;
+  if (!broken && (g.bake += dt) >= bakeGap && g.oven < 6) { g.oven++; g.bake = 0; }
+
+  // Oven -> Counter carry
+  g.move += dt;
+  if (g.move >= 0.16) {
+    g.move = 0;
+    if (near(...S.oven, 56) && g.oven > 0 && g.held < g.cap) { g.oven--; g.held++; sfx.pop(); }
+    if (near(...S.counter, 54) && g.held > 0) { g.held--; g.stock++; sfx.pop(); }
+  }
+
+  // Cash vacuum
+  if (near(...S.cash, 52) && g.pile > 0) {
+    const amt = g.pile; g.money += amt; g.earned += amt; g.pile = 0;
+    sfx.cash(); spawnCoins(S.cash[0], S.cash[1] - 8, 180, 16, Math.min(6, Math.max(2, Math.ceil(amt / 12))));
+    pop("+₹" + amt, S.cash[0], S.cash[1] - 24, "#15803d");
+    say(`Collected ₹${amt}!`);
+  }
+
+  // Floor pads (stand-to-buy with fill bar)
+  const pad = near(...S.bag, 40) ? "bag" : near(...S.tablePad, 38) ? "table" : near(...S.worker, 38) ? "worker" : "";
+  if (pad) {
+    const price = pad === "bag" ? g.cost : pad === "table" ? tablePrice() : 60;
+    const sold = pad === "table" ? g.tables.length >= 4 : pad === "worker" && !!g.helper;
+    if (!sold && g.money >= price) {
+      if (g.padTarget !== pad) { g.padTarget = pad; g.padProg = 0; }
+      g.padProg += dt / 0.45;
+      if (g.padProg >= 1) { tryBuy(pad); g.padTarget = ""; g.padProg = 0; }
+    } else if (pad !== g.on) say(sold ? "Already maxed!" : `Need ₹${price} for ${pad}!`);
+  } else { g.padTarget = ""; g.padProg = 0; }
+  g.on = pad;
+
+  // Drive-thru car (Level 5)
+  if (L.drive) {
+    if (!g.car) {
+      if ((g.carTimer -= dt) <= 0) {
+        g.car = { y: -42, need: Math.random() < 0.6 ? 1 : 2, pat: 24, max: 24, col: pick(["#e11d48","#2563eb","#10b981"]), out: false };
+        sfx.horn();
+      }
+    } else {
+      const cr = g.car;
+      if (!cr.out) {
+        if (cr.y < 146) cr.y = Math.min(146, cr.y + 115 * dt);
+        else {
+          cr.pat -= dt;
+          if (cr.pat <= 0) { cr.out = true; g.lost++; sfx.angry(); pop("Left!", 42, 134, "#d7263d"); }
+          else if (g.held > 0 && near(30, 166, 56)) {
+            g.held--; cr.need--; sfx.pop();
+            if (cr.need <= 0) { cr.out = true; g.pile += 25; g.served++; pop("🚗+₹25", 46, 136, "#15803d"); sfx.cash(); }
+          }
+        }
+      } else { cr.y += 170 * dt; if (cr.y > 530) { g.car = null; g.carTimer = 9; } }
+    }
+  }
+
+  // Worker helper AI
+  const h = g.helper;
+  if (h) {
+    const dirty = g.tables.find(t => t.dirty);
+    const [tx, ty] = h.held ? S.counter : dirty ? [dirty.x, dirty.y - 16] : g.pile >= 20 ? S.cash : S.oven;
+    const m = Math.hypot(tx - h.x, ty - h.y);
+    if (m > 10) {
+      h.x += (tx - h.x) / m * 104 * dt; h.y += (ty - h.y) / m * 104 * dt; h.step += dt * 10;
+      h.lagX += (-(tx - h.x) / m * 3 - h.lagX) * Math.min(1, dt * 8);
+    } else if (h.held) { h.held = 0; g.stock++; sfx.pop(); }
+    else if (dirty) { dirty.dirty = false; dirty.cleanProg = 0; pop("Clean!", dirty.x, dirty.y - 18, "#15803d"); }
+    else if (g.pile >= 20 && Math.hypot(h.x - S.cash[0], h.y - S.cash[1]) < 24) {
+      const a = g.pile; g.money += a; g.earned += a; g.pile = 0; sfx.cash();
+      spawnCoins(S.cash[0], S.cash[1], 180, 16, 3); pop("+₹" + a, S.cash[0], S.cash[1] - 24, "#15803d");
+    } else if (g.oven > 0) { g.oven--; h.held = 1; }
+  }
+
+  // Customer queue arrivals (max 5 visible)
+  const effGap = rush ? Math.max(1.7, L.gap * 0.72) : L.gap;
+  if ((g.next -= dt) <= 0) { g.next = effGap; if (g.queue.length < 5) spawnCustomer(); }
+
+  // Queue movement (bounce!) & patience ring drain
+  for (let i = 0; i < g.queue.length; i++) {
+    const c = g.queue[i], sl = Q_SLOTS[Math.min(i, Q_SLOTS.length - 1)];
+    const mx = sl[0] - c.x, my = sl[1] - c.y, md = Math.hypot(mx, my);
+    if (md > 2) {
+      const st = Math.min(md, 118 * dt); c.x += mx / md * st; c.y += my / md * st;
+      c.moving = true; c.bounce += dt * 13;
+    } else { c.x = sl[0]; c.y = sl[1]; c.moving = false; }
+    c.patience -= dt * (c.waitTable ? 0.3 : 1.0);
+    if (c.patience <= 0) {
+      g.queue.splice(i, 1); i--; c.mood = "angry"; g.lost++; g.leavers.push(c);
+      sfx.angry(); pop("Angry!", c.x, c.y - 34, "#d7263d");
+      say(`${c.spec.label} left angry! Keep the line moving.`);
+    }
+  }
+
+  // Serve front customer from counter stock
+  const front = g.queue[0];
+  if (front && !front.waitTable && g.stock > 0 && (g.sell += dt) >= 0.32) {
+    g.sell = 0; g.stock--; front.remaining--;
+    front.patience = Math.min(front.maxPatience, front.patience + 3.5);
+    sfx.pop(); pop("🍕", front.x, front.y - 32, "#d98c2b");
+    if (front.remaining <= 0) { front.waitTable = true; if (g.time <= 37) g.after = 1; }
+  }
+
+  // Seat ONLY if a clean free table exists; otherwise queue waits!
+  if (g.queue.length > 0 && g.queue[0].waitTable) {
+    const free = g.tables.find(t => !t.dirty && !t.eat);
+    if (free) {
+      const c = g.queue.shift();
+      c.tableIdx = g.tables.indexOf(free); c.seated = false;
+      free.eat = 3.8; free.eatMax = 3.8; free.customer = c; g.diners.push(c);
+    }
+  }
+
+  // Tables: eat -> pay (flying coins!) -> leave mess
+  g.tables.forEach(t => {
+    if (t.eat > 0) {
+      const c = t.customer;
+      if (c && !c.seated) {
+        const mx = t.x - c.x, my = (t.y - 24) - c.y, md = Math.hypot(mx, my);
+        if (md > 3) { c.x += mx / md * 145 * dt; c.y += my / md * 145 * dt; c.moving = true; c.bounce += dt * 12; }
+        else { c.x = t.x; c.y = t.y - 24; c.seated = true; c.moving = false; }
+      } else {
+        t.eat -= dt;
+        if (t.eat <= 0) {
+          t.eat = 0; t.dirty = true;
+          const pay = c ? c.ordered * c.spec.pay : 10;
+          g.pile += pay; g.served++;
+          spawnCoins(t.x, t.y - 8, S.cash[0], S.cash[1] - 6, c && c.type === "vip" ? 5 : 3);
+          pop("+₹" + pay, t.x, t.y - 28, "#15803d"); sfx.cash();
+          if (c) { g.diners = g.diners.filter(d => d !== c); g.leavers.push(c); t.customer = null; }
+        }
+      }
+    }
+    if (t.dirty && near(t.x, t.y - 8, 50)) {
+      t.cleanProg += dt / 0.36;
+      if (t.cleanProg >= 1) { t.dirty = false; t.cleanProg = 0; sfx.pop(); pop("Sparkling!", t.x, t.y - 20, "#15803d"); }
+    }
+  });
+
+  // Leaving customers
+  for (let i = g.leavers.length - 1; i >= 0; i--) {
+    const c = g.leavers[i], mx = S.door[0] - c.x, my = S.door[1] - c.y, md = Math.hypot(mx, my);
+    if (md < 10) g.leavers.splice(i, 1);
+    else { c.x += mx / md * 160 * dt; c.y += my / md * 160 * dt; c.moving = true; c.bounce += dt * 14; }
+  }
+
+  // FX
+  g.pops = g.pops.filter(p => (p.life -= dt) > 0);
+  g.coins = g.coins.filter(c => { c.t += dt; return c.t < c.dur; });
+  g.confetti = g.confetti.filter(f => { f.t += dt; f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 260 * dt; return f.t < f.dur; });
+  g.dust = g.dust.filter(d => { d.life -= dt; d.r += 16 * dt; return d.life > 0; });
+
+  updateHUD(false);
+}
+
+function updateHUD(force) {
+  const L = LEVELS[lv];
+  const sig = `${Math.ceil(g.time)}|${g.money}|${g.held}/${g.cap}|${g.served}`;
+  if (force || g.hudSig !== sig) {
+    g.hudSig = sig;
+    $("hLv").textContent = `L${lv}`;
+    const ht = $("hTime"); ht.textContent = `⏱ ${Math.ceil(g.time)}s`; ht.classList.toggle("danger", g.time <= 15);
+    $("hMoney").textContent = `₹${g.money}`;
+    $("hBag").textContent = `🍕 ${g.held}/${g.cap}`;
+    const maxS = L.target + 4;
+    $("pFill").style.width = `${Math.min(100, (g.served / maxS) * 100)}%`;
+    $("pLbl").textContent = `${g.served} / ${L.target} served (3★: ${maxS})`;
+  }
+  const tp = tablePrice();
+  const sSig = `${g.money>=g.cost}|${g.cap}|${g.tables.length}|${g.money>=tp}|${!!g.helper}|${g.money>=60}`;
+  if (force || g.shopSig !== sSig) {
+    g.shopSig = sSig;
+    const tFull = g.tables.length >= 4;
+    $("shopStrip").innerHTML = `
+      <button class="shop-btn ${g.money<g.cost?"poor":""}" onclick="tryBuy('bag')"><span>🎒 Bag (${g.cap})</span><small>₹${g.cost}</small></button>
+      <button class="shop-btn ${tFull?"max":g.money<tp?"poor":""}" onclick="tryBuy('table')"><span>🪑 Table (${g.tables.length}/4)</span><small>${tFull?"MAX 4":"₹"+tp}</small></button>
+      <button class="shop-btn ${g.helper?"max":g.money<60?"poor":""}" onclick="tryBuy('worker')"><span>🧑‍🔧 Worker</span><small>${g.helper?"HIRED ✓":"₹60"}</small></button>`;
+  }
+}
+
+/* =========================================================================
+   5. 2.5D ILLUSTRATED CANVAS ART (Rendered 2× Crisp — Zero Flat Shapes!)
+========================================================================= */
+function rrect(c, x, y, w, h, r) {
+  if (c.roundRect) { c.roundRect(x, y, w, h, r); return; }
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+
+function draw() {
+  const cv = $("floor"); if (!cv) return;
+  const c = cv.getContext("2d");
+  const red = isReduced();
+  const now = performance.now();
+
+  c.save();
+  c.scale(2, 2); // Razor-sharp 2× HiDPI inside 360×480 logical space
+  c.textAlign = "center"; c.textBaseline = "middle";
+
+  const outlineBox = (x, y, w, h, fill, stroke, r = 8, lw = 1.6) => {
+    c.beginPath(); rrect(c, x, y, w, h, r);
+    c.fillStyle = fill; c.fill();
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+  };
+
+  /* --- A. Cozy Checkered Pizzeria Floor with Warm Lighting --- */
+  for (let y = 84; y < 480; y += 36) {
+    for (let x = 0; x < 360; x += 36) {
+      const even = ((x / 36) + ((y - 84) / 36)) % 2 === 0;
+      c.fillStyle = even ? "#fbf0db" : "#eac796";
+      c.fillRect(x, y, 36, 36);
+      c.fillStyle = even ? "rgba(255,255,255,0.28)" : "rgba(140,90,45,0.06)";
+      c.fillRect(x, y, 36, 2);
+    }
+  }
+  // Soft ambient floor shadow beneath back wall
+  const wallShad = c.createLinearGradient(0, 84, 0, 118);
+  wallShad.addColorStop(0, "rgba(45,25,12,0.34)"); wallShad.addColorStop(1, "rgba(45,25,12,0)");
+  c.fillStyle = wallShad; c.fillRect(0, 84, 360, 34);
+
+  /* --- B. Back Wall: Subway Tiles, Menu Board, Awning & Pendant Glow --- */
+  c.fillStyle = "#fff4df"; c.fillRect(0, 0, 360, 84);
+  c.strokeStyle = "#e3cca6"; c.lineWidth = 1;
+  for (let wy = 18; wy < 84; wy += 16) {
+    c.beginPath(); c.moveTo(0, wy); c.lineTo(360, wy); c.stroke();
+    const off = ((wy - 18) / 16) % 2 ? 15 : 0;
+    for (let wx = off; wx < 360; wx += 30) {
+      c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx, wy + 16); c.stroke();
+    }
+  }
+  // Baseboard wood trim
+  outlineBox(0, 74, 360, 12, "#7a4a22", "#2b1d14", 0, 1.5);
+  // Framed Chalkboard Menu
+  outlineBox(128, 22, 108, 44, "#233d32", "#7a4a22", 6, 3);
+  c.fillStyle = "#ffe07d"; c.font = "900 8.5px system-ui"; c.fillText("FRESH WOOD-FIRED", 182, 34);
+  c.fillStyle = "#fff7e6"; c.font = "700 7.2px system-ui";
+  c.fillText("Margherita • Pepperoni", 182, 46);
+  c.fillText("Cheese Burst • Family 4×", 182, 56);
+  // Hanging copper pan & wooden peel
+  c.strokeStyle = "#2b1d14"; c.lineWidth = 2.5;
+  c.beginPath(); c.moveTo(260, 22); c.lineTo(260, 44); c.stroke();
+  c.fillStyle = "#c9743a"; c.beginPath(); c.arc(260, 48, 10, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = "#e8a26a"; c.beginPath(); c.arc(257, 45, 4, 0, Math.PI * 2); c.fill();
+  // Striped Red & Cream Trattoria Awning
+  for (let i = 0; i < 12; i++) {
+    c.fillStyle = i % 2 === 0 ? "#c82d35" : "#fff5e1";
+    c.fillRect(i * 30, 0, 30, 14);
+    c.beginPath(); c.arc(i * 30 + 15, 14, 15, 0, Math.PI); c.fill();
+  }
+  c.strokeStyle = "#2b1d14"; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, 14); c.lineTo(360, 14); c.stroke();
+  // Warm golden ceiling light pools
+  const lampGlow = (lx, ly, r) => {
+    const gr = c.createRadialGradient(lx, ly, 4, lx, ly, r);
+    gr.addColorStop(0, "rgba(255,214,102,0.22)"); gr.addColorStop(1, "rgba(255,214,102,0)");
+    c.fillStyle = gr; c.beginPath(); c.arc(lx, ly, r, 0, Math.PI * 2); c.fill();
+  };
+  lampGlow(182, 165, 95); lampGlow(300, 175, 70);
+
+  /* --- C. Optional Drive-Thru Asphalt Lane (Level 5) --- */
+  if (LEVELS[lv].drive) {
+    c.fillStyle = "#3f4450"; c.fillRect(0, 84, 24, 396);
+    c.strokeStyle = "#ffc43d"; c.lineWidth = 2; c.setLineDash([8, 8]);
+    c.beginPath(); c.moveTo(12, 84); c.lineTo(12, 480); c.stroke(); c.setLineDash([]);
+    if (g.car) drawCar(c, g.car);
+  }
+
+  /* --- D. Red Velvet Queue Runner Carpet & Double Door --- */
+  outlineBox(22, 274, 316, 62, "#8f2430", "#4a1017", 14, 2);
+  outlineBox(26, 278, 308, 54, "#b8323e", "#f6c445", 11, 1.5);
+  // Queue floor arrows
+  c.strokeStyle = "rgba(255,224,125,0.42)"; c.lineWidth = 2.5;
+  for (let ax = 82; ax <= 232; ax += 50) {
+    c.beginPath(); c.moveTo(ax - 5, 300); c.lineTo(ax + 4, 305); c.lineTo(ax - 5, 310); c.stroke();
+  }
+  // Brass stanchion dots along carpet edge
+  for (const px of [78, 178, 278]) {
+    c.fillStyle = "#f5b642"; c.strokeStyle = "#4a2c14"; c.lineWidth = 1.2;
+    c.beginPath(); c.arc(px, 273, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.beginPath(); c.arc(px, 336, 4.5, 0, Math.PI * 2); c.fill(); c.stroke();
+  }
+  // Welcome Mat & Glass Double Door on right
+  outlineBox(318, 286, 26, 38, "#c28e5c", "#5c3618", 4, 1.5);
+  outlineBox(341, 274, 19, 64, "#6b3e1f", "#2b1d14", 3, 2);
+  c.fillStyle = "#bfe6ff"; c.fillRect(344, 280, 12, 22); c.fillRect(344, 308, 12, 22);
+  c.fillStyle = "#ffc43d"; c.beginPath(); c.arc(345, 304, 2.2, 0, Math.PI * 2); c.fill();
+
+  /* --- E. Potted Corner Plants (Cozy Vibe!) --- */
+  drawPlant(c, 22, 462);
+  drawPlant(c, 338, 462);
+
+  /* --- F. Floor Upgrade Pads (Diegetic Pizza Ready! Dashed Zones) --- */
+  const tFull = g.tables.length >= 4, tp = tablePrice();
+  drawPad(c, ...S.bag, "🎒", `Bag ₹${g.cost}`, "bag", g.cost, false);
+  drawPad(c, ...S.tablePad, "🪑", tFull ? "MAX 4" : `Table ₹${tp}`, "table", tp, tFull);
+  drawPad(c, ...S.worker, "🧑‍🍳", g.helper ? "Hired ✓" : "Worker ₹60", "worker", 60, !!g.helper);
+
+  /* --- G. Brick Wood-Fired Pizza Oven (2.5D Shaded + Bricks + Glow!) --- */
+  drawOven(c, 70, 82, g.broken, g.oven, g.bake / (lv >= 4 ? 0.92 : 1.02), now, red);
+
+  /* --- H. Wooden Service Counter + Real Kraft Pizza Boxes + Register --- */
+  // Counter drop shadow
+  c.fillStyle = "rgba(43,29,20,0.26)";
+  c.beginPath(); rrect(c, 120, 204, 222, 42, 10); c.fill();
+  // Counter front wood panel with slats
+  outlineBox(120, 194, 130, 44, "#7a4a22", "#2b1d14", 8, 2.2);
+  c.strokeStyle = "#5c3416"; c.lineWidth = 1.5;
+  for (let sx = 138; sx < 245; sx += 20) { c.beginPath(); c.moveTo(sx, 206); c.lineTo(sx, 234); c.stroke(); }
+  // Marble-wood countertop
+  outlineBox(116, 178, 138, 26, "#f4dec0", "#2b1d14", 7, 2.2);
+  c.fillStyle = "rgba(255,255,255,0.45)"; c.fillRect(122, 181, 126, 5);
+  // Real stacked kraft pizza boxes on counter
+  for (let i = 0; i < Math.min(g.stock, 12); i++) {
+    const col = i % 4, row = Math.floor(i / 4);
+    drawPizzaBox(c, 138 + col * 30, 192 - row * 6.5, 0.9);
+  }
+  drawPillTag(c, `Counter ${g.stock}`, 185, 245, "#fffaf0", "#2b1d14");
+
+  // Cash Register Side Counter + Stacked Green Rupee Bundles
+  outlineBox(262, 194, 80, 44, "#5c3416", "#2b1d14", 8, 2.2);
+  outlineBox(258, 178, 88, 26, "#e6f4ea", "#2b1d14", 7, 2.2);
+  // Cute POS screen
+  outlineBox(266, 166, 26, 20, "#243040", "#111827", 4, 1.5);
+  c.fillStyle = "#4ade80"; c.fillRect(270, 170, 18, 10);
+  c.fillStyle = "#14532d"; c.font = "900 7px monospace"; c.fillText("POS", 279, 175);
+  // Stacked 3D green cash bundles
+  const bundles = Math.min(Math.ceil(g.pile / 10), 12);
+  for (let i = 0; i < bundles; i++) {
+    const col = i % 3, row = Math.floor(i / 3);
+    drawCashBundle(c, 304 + col * 14, 192 - row * 5);
+  }
+  drawPillTag(c, `Cash ₹${g.pile}`, 302, 245, g.pile > 0 ? "#dcfce7" : "#fffaf0", g.pile > 0 ? "#15803d" : "#2b1d14");
+
+  /* --- I. 2.5D Round Dining Tables WITH Chairs & Checkered Runners --- */
+  g.tables.forEach(t => drawTable(c, t, now, red));
+  // Subtle dashed outline for locked table slots (3 & 4)
+  for (let i = g.tables.length; i < 4; i++) {
+    const lx = 64 + i * 80, ly = 410;
+    c.save(); c.setLineDash([5, 5]); c.strokeStyle = "rgba(92,52,22,0.38)"; c.lineWidth = 2;
+    c.beginPath(); c.ellipse(lx, ly, 31, 22, 0, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = "rgba(92,52,22,0.45)"; c.font = "800 8px system-ui"; c.fillText(`TABLE ${i + 1}`, lx, ly);
+    c.restore();
+  }
+
+  /* --- J. Walking Dust Puffs --- */
+  g.dust.forEach(d => {
+    c.fillStyle = `rgba(255,244,220,${Math.max(0, d.life * 1.4)})`;
+    c.beginPath(); c.arc(d.x, d.y, d.r, 0, Math.PI * 2); c.fill();
+  });
+
+  /* --- K. Seated Diners --- */
+  g.diners.forEach(cu => {
+    const b = (!red && cu.moving) ? Math.abs(Math.sin(cu.bounce)) * 4 : 0;
+    drawCustomerChar(c, cu.x, cu.y, cu.pal, cu.type, b, cu.moving ? 1 : 0);
+  });
+
+  /* --- L. Queue Customers (Clean Feet Patience Ring + Comic Bubble!) --- */
+  g.queue.forEach(cu => {
+    const b = (!red && cu.moving) ? Math.abs(Math.sin(cu.bounce)) * 5 : 0;
+    const rat = Math.max(0, cu.patience / cu.maxPatience);
+    const pCol = rat > 0.5 ? "#22c55e" : rat > 0.25 ? "#f59e0b" : "#ef4444";
+
+    // Patience ring cleanly at feet (does NOT wrap face!)
+    c.save();
+    c.strokeStyle = "rgba(43,29,20,0.22)"; c.lineWidth = 4;
+    c.beginPath(); c.ellipse(cu.x, cu.y + 16, 17, 7, 0, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = pCol; c.lineWidth = 4; c.lineCap = "round";
+    c.beginPath(); c.ellipse(cu.x, cu.y + 16, 17, 7, 0, -Math.PI / 2, -Math.PI / 2 + rat * Math.PI * 2); c.stroke();
+    c.restore();
+
+    drawCustomerChar(c, cu.x, cu.y, cu.pal, cu.type, b, cu.moving ? 1 : 0);
+
+    // Comic speech bubble with tail & illustrated pizza slice
+    const by = cu.y - 44 - b;
+    outlineBox(cu.x - 19, by - 10, 38, 20, cu.waitTable ? "#ffe4e6" : "#ffffff", cu.waitTable ? "#d7263d" : "#2b1d14", 9, 1.8);
+    // Tail triangle
+    c.fillStyle = cu.waitTable ? "#ffe4e6" : "#ffffff";
+    c.beginPath(); c.moveTo(cu.x - 4, by + 9); c.lineTo(cu.x, by + 14); c.lineTo(cu.x + 4, by + 9); c.closePath(); c.fill();
+    if (cu.waitTable) {
+      c.fillStyle = "#b91c1c"; c.font = "900 10px system-ui"; c.fillText("🪑?", cu.x, by + 0.5);
+    } else {
+      drawPizzaSlice(c, cu.x - 8, by);
+      c.fillStyle = "#2b1d14"; c.font = "900 11.5px system-ui"; c.fillText(cu.remaining, cu.x + 8, by + 0.5);
+    }
+  });
+
+  /* --- M. Leaving Customers --- */
+  g.leavers.forEach(cu => {
+    const b = (!red && cu.moving) ? Math.abs(Math.sin(cu.bounce)) * 5 : 0;
+    drawCustomerChar(c, cu.x, cu.y, cu.pal, cu.type, b, cu.mood === "angry" ? 2 : 0);
+    if (cu.mood === "angry") {
+      outlineBox(cu.x - 14, cu.y - 44 - b, 28, 18, "#fee2e2", "#d7263d", 8, 1.6);
+      c.font = "12px system-ui"; c.fillText("😠", cu.x, cu.y - 34 - b);
+    }
+  });
+
+  /* --- N. Helper Worker NPC --- */
+  if (g.helper) {
+    const hb = red ? 0 : Math.abs(Math.sin(g.helper.step)) * 2.5;
+    drawWorkerChar(c, g.helper.x, g.helper.y, hb, g.helper.held, g.helper.lagX, red);
+  }
+
+  /* --- O. Player Chef + Tall Swaying Pizza Box Stack --- */
+  const cb = (red || (!g.vx && !g.vy)) ? 0 : Math.abs(Math.sin(g.step)) * 3;
+  drawChefChar(c, g.x, g.y, cb, g.held, g.lagX, g.facing, red);
+
+  /* --- P. Flying Gold Coins, Confetti & Floating Pop Text --- */
+  g.coins.forEach(co => {
+    if (co.t < 0) return;
+    const p = Math.min(1, co.t / co.dur);
+    const cx = red ? co.tx : co.x + (co.tx - co.x) * p;
+    const cy = red ? co.ty : co.y + (co.ty - co.y) * p - Math.sin(p * Math.PI) * 38;
+    c.fillStyle = "#fbbf24"; c.strokeStyle = "#92400e"; c.lineWidth = 1.6;
+    c.beginPath(); c.arc(cx, cy, 6.8, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = "#78350f"; c.font = "900 8px system-ui"; c.fillText("₹", cx, cy + 0.5);
+  });
+  g.confetti.forEach(f => {
+    c.save(); c.globalAlpha = Math.max(0, 1 - f.t / f.dur); c.fillStyle = f.col;
+    c.fillRect(f.x - 2.5, f.y - 2.5, 5, 5); c.restore();
+  });
+  g.pops.forEach(p => {
+    c.save(); c.globalAlpha = Math.max(0, p.life);
+    c.font = "900 13.5px system-ui";
+    c.strokeStyle = "#fff"; c.lineWidth = 3.5; c.strokeText(p.t, p.x, p.y - (1 - p.life) * 26);
+    c.fillStyle = p.col; c.fillText(p.t, p.x, p.y - (1 - p.life) * 26);
+    c.restore();
+  });
+
+  /* --- Q. Floating Touch Joystick --- */
+  if (drag) {
+    const r = cv.getBoundingClientRect(), k = 360 / r.width;
+    const x = (drag.x - r.left) * k, y = (drag.y - r.top) * k;
+    const m = Math.hypot(drag.dx, drag.dy) || 1, l = Math.min(m, 28);
+    c.fillStyle = "rgba(43,29,20,0.2)"; c.strokeStyle = "rgba(255,196,61,0.9)"; c.lineWidth = 2.5;
+    c.beginPath(); c.arc(x, y, 34, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = "#ffc43d"; c.beginPath(); c.arc(x + drag.dx / m * l, y + drag.dy / m * l, 14, 0, Math.PI * 2); c.fill();
+  }
+
+  c.restore();
+}
+
+/* --- Bespoke Illustrated Asset Drawing Functions --- */
+function drawPillTag(c, txt, x, y, bg, border) {
+  c.font = "800 9.5px system-ui";
+  const w = Math.max(58, c.measureText(txt).width + 14);
+  c.beginPath(); rrect(c, x - w / 2, y - 9, w, 18, 9);
+  c.fillStyle = bg; c.fill();
+  c.strokeStyle = border; c.lineWidth = 1.6; c.stroke();
+  c.fillStyle = border; c.fillText(txt, x, y + 0.5);
+}
+
+function drawPlant(c, x, y) {
+  c.fillStyle = "rgba(43,29,20,0.2)";
+  c.beginPath(); c.ellipse(x, y + 8, 12, 5, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#c25e38"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(x - 9, y - 6); c.lineTo(x + 9, y - 6); c.lineTo(x + 7, y + 7); c.lineTo(x - 7, y + 7); c.closePath(); c.fill(); c.stroke();
+  [[-6, -12, 7], [6, -12, 7], [0, -17, 8]].forEach(([ox, oy, r], i) => {
+    c.fillStyle = i === 2 ? "#22c55e" : "#15803d";
+    c.beginPath(); c.arc(x + ox, y + oy, r, 0, Math.PI * 2); c.fill(); c.stroke();
+  });
+}
+
+function drawOven(c, x, y, broken, count, bakeProg, now, red) {
+  // Floor firelight spill
+  if (!broken) {
+    const fg = c.createRadialGradient(x, y + 26, 6, x, y + 26, 62);
+    fg.addColorStop(0, "rgba(255,159,28,0.34)"); fg.addColorStop(1, "rgba(255,159,28,0)");
+    c.fillStyle = fg; c.beginPath(); c.arc(x, y + 26, 62, 0, Math.PI * 2); c.fill();
+  }
+  // Chimney pipe
+  c.fillStyle = "#4b5563"; c.strokeStyle = "#2b1d14"; c.lineWidth = 2;
+  c.fillRect(x - 10, 14, 20, 32); c.strokeRect(x - 10, 14, 20, 32);
+  // Shadow
+  c.fillStyle = "rgba(43,29,20,0.28)";
+  c.beginPath(); c.ellipse(x, y + 26, 48, 12, 0, 0, Math.PI * 2); c.fill();
+  // Brick Dome Body
+  c.save();
+  c.beginPath(); c.arc(x, y - 4, 43, Math.PI, 0);
+  c.lineTo(x + 43, y + 22); c.lineTo(x - 43, y + 22); c.closePath();
+  const og = c.createLinearGradient(x - 43, y - 40, x + 43, y + 22);
+  og.addColorStop(0, "#c85a38"); og.addColorStop(0.55, "#a33c24"); og.addColorStop(1, "#702616");
+  c.fillStyle = og; c.fill(); c.clip();
+  // Brick mortar courses
+  c.strokeStyle = "rgba(255,220,180,0.22)"; c.lineWidth = 1.4;
+  for (let by = y - 36; by < y + 22; by += 10) {
+    c.beginPath(); c.moveTo(x - 44, by); c.lineTo(x + 44, by); c.stroke();
+    const off = ((by - (y - 36)) / 10) % 2 ? 9 : 0;
+    for (let bx = x - 42 + off; bx < x + 44; bx += 18) {
+      c.beginPath(); c.moveTo(bx, by); c.lineTo(bx, by + 10); c.stroke();
+    }
+  }
+  c.restore();
+  c.beginPath(); c.arc(x, y - 4, 43, Math.PI, 0);
+  c.lineTo(x + 43, y + 22); c.lineTo(x - 43, y + 22); c.closePath();
+  c.strokeStyle = "#2b1d14"; c.lineWidth = 2.4; c.stroke();
+  // Stone Arch Mouth
+  c.fillStyle = broken ? "#1f2937" : "#2c110a";
+  c.beginPath(); c.arc(x, y + 6, 22, Math.PI, 0); c.lineTo(x + 22, y + 22); c.lineTo(x - 22, y + 22); c.closePath();
+  c.fill(); c.strokeStyle = "#e6d2b5"; c.lineWidth = 3; c.stroke();
+  // Stone Ledge
+  c.beginPath(); rrect(c, x - 34, y + 18, 68, 9, 4);
+  c.fillStyle = "#e6d2b5"; c.fill(); c.strokeStyle = "#2b1d14"; c.lineWidth = 1.8; c.stroke();
+
+  if (!broken) {
+    // Flickering layered flames
+    const fl = red ? 0 : Math.sin(now * 0.015) * 2.5;
+    c.fillStyle = "#f97316"; c.beginPath(); c.ellipse(x, y + 16, 15, 7 + fl * 0.4, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#fde047"; c.beginPath(); c.ellipse(x, y + 17, 9, 4.5, 0, 0, Math.PI * 2); c.fill();
+    // Bake ring badge
+    c.fillStyle = "#2b1d14"; c.beginPath(); c.arc(x, y - 28, 10, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "#ffc43d"; c.lineWidth = 3.2;
+    c.beginPath(); c.arc(x, y - 28, 7, -Math.PI / 2, -Math.PI / 2 + Math.min(1, bakeProg) * Math.PI * 2); c.stroke();
+  } else {
+    const sy = red ? 0 : Math.sin(now * 0.012) * 4;
+    c.fillStyle = "rgba(100,116,139,0.75)";
+    c.beginPath(); c.arc(x - 8, y - 34 + sy, 10, 0, Math.PI * 2); c.arc(x + 9, y - 42 - sy, 9, 0, Math.PI * 2); c.fill();
+    c.font = "22px system-ui"; c.fillText("💥", x, y + 6);
+    drawPillTag(c, "BROKEN!", x, y - 50, "#fee2e2", "#d7263d");
+  }
+  // Stacked fresh pizzas waiting on right side of oven
+  for (let i = 0; i < count; i++) drawPizzaBox(c, x + 52, y + 16 - i * 6, 0.78);
+  drawPillTag(c, `Oven ${count}`, x, y + 40, "#fffaf0", "#2b1d14");
+}
+
+function drawPizzaBox(c, x, y, sc = 1) {
+  c.save(); c.translate(x, y); c.scale(sc, sc);
+  // Side bevel (3D box thickness)
+  c.fillStyle = "#c99a64"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.4;
+  c.fillRect(-13, -1, 26, 6); c.strokeRect(-13, -1, 26, 6);
+  // Top kraft lid
+  c.fillStyle = "#f2cfa0";
+  c.beginPath(); rrect(c, -13, -8, 26, 9, 2); c.fill(); c.stroke();
+  // Cute tiny pizza emblem + diagonal Italian stripes (NOT a red dot flag!)
+  c.fillStyle = "#16a34a"; c.fillRect(-11, -7, 4, 7);
+  c.fillStyle = "#d7263d"; c.fillRect(7, -7, 4, 7);
+  c.fillStyle = "#d97706"; c.beginPath(); c.arc(0, -3.5, 3, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
+function drawCashBundle(c, x, y) {
+  c.fillStyle = "#15803d"; c.strokeStyle = "#052e16"; c.lineWidth = 1.2;
+  c.fillRect(x - 8, y - 2, 16, 7); c.strokeRect(x - 8, y - 2, 16, 7);
+  c.fillStyle = "#4ade80"; c.fillRect(x - 8, y - 5, 16, 5); c.strokeRect(x - 8, y - 5, 16, 5);
+  c.fillStyle = "#fde047"; c.fillRect(x - 2, y - 5, 4, 10);
+}
+
+function drawPizzaSlice(c, x, y) {
+  c.save(); c.translate(x, y);
+  // Golden crust arc
+  c.fillStyle = "#d97706"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(-6, -4); c.quadraticCurveTo(0, -8, 6, -4); c.lineTo(0, 6); c.closePath(); c.fill(); c.stroke();
+  // Cheese triangle
+  c.fillStyle = "#fde047";
+  c.beginPath(); c.moveTo(-4.5, -2.5); c.quadraticCurveTo(0, -5, 4.5, -2.5); c.lineTo(0, 4.5); c.closePath(); c.fill();
+  // Tiny pepperoni
+  c.fillStyle = "#dc2626"; c.beginPath(); c.arc(-1, -1, 1.4, 0, Math.PI * 2); c.arc(1.5, 1, 1.2, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
+function drawFullPizza(c, x, y, r = 13) {
+  c.fillStyle = "#b45309"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.5;
+  c.beginPath(); c.ellipse(x, y + 1, r, r * 0.72, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = "#f59e0b";
+  c.beginPath(); c.ellipse(x, y, r - 1.5, r * 0.66, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#fde047";
+  c.beginPath(); c.ellipse(x, y, r - 4, r * 0.5, 0, 0, Math.PI * 2); c.fill();
+  // Pepperoni + basil leaves!
+  [[-4, -1.5], [4, -1], [0, 2.5], [-2, 2.5], [3, 2]].forEach(([ox, oy], i) => {
+    c.fillStyle = i % 3 === 2 ? "#16a34a" : "#dc2626";
+    c.beginPath(); c.arc(x + ox, y + oy, i % 3 === 2 ? 1.8 : 2.2, 0, Math.PI * 2); c.fill();
+  });
+}
+
+function drawTable(c, t, now, red) {
+  // 2 tucked wooden chairs (left & right)
+  const drawChair = (cx, cy) => {
+    c.fillStyle = "#6b3e1f"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.5;
+    c.beginPath(); rrect(c, cx - 7, cy - 8, 14, 15, 4); c.fill(); c.stroke();
+    c.fillStyle = "#9c6230"; c.fillRect(cx - 5, cy - 6, 10, 5);
+  };
+  drawChair(t.x - 31, t.y - 2);
+  drawChair(t.x + 31, t.y - 2);
+  // Floor shadow
+  c.fillStyle = "rgba(43,29,20,0.2)";
+  c.beginPath(); c.ellipse(t.x, t.y + 18, 30, 11, 0, 0, Math.PI * 2); c.fill();
+  // Pedestal base
+  c.fillStyle = "#5c3416"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.5;
+  c.fillRect(t.x - 5, t.y + 6, 10, 14); c.strokeRect(t.x - 5, t.y + 6, 10, 14);
+  // Round warm oak table rim
+  c.fillStyle = "#8c5327"; c.strokeStyle = "#2b1d14"; c.lineWidth = 2;
+  c.beginPath(); c.ellipse(t.x, t.y + 3, 29, 20, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = t.dirty ? "#c8ab90" : "#e3a869";
+  c.beginPath(); c.ellipse(t.x, t.y - 1, 29, 19, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+  // Draped checkered tablecloth runner (cute trattoria detail!)
+  c.save();
+  c.beginPath(); c.ellipse(t.x, t.y - 1, 28, 18, 0, 0, Math.PI * 2); c.clip();
+  for (let cy = t.y - 20; cy < t.y + 20; cy += 7) {
+    c.fillStyle = ((cy - t.y) / 7) % 2 ? "rgba(215,38,61,0.78)" : "rgba(255,248,234,0.85)";
+    c.fillRect(t.x - 9, cy, 18, 7);
+  }
+  c.restore();
+
+  if (t.eat > 0) {
+    drawFullPizza(c, t.x, t.y - 2, 13);
+    const ep = 1 - Math.max(0, t.eat / t.eatMax);
+    c.strokeStyle = "#ffc43d"; c.lineWidth = 3.5; c.lineCap = "round";
+    c.beginPath(); c.arc(t.x, t.y - 1, 23, -Math.PI / 2, -Math.PI / 2 + ep * Math.PI * 2); c.stroke();
+  } else if (t.dirty) {
+    // Messy plates, crumbs & sauce smudges!
+    c.fillStyle = "#f1f5f9"; c.strokeStyle = "#475569"; c.lineWidth = 1.3;
+    c.beginPath(); c.ellipse(t.x - 9, t.y - 3, 7, 5, 0.2, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = "#d97706"; c.beginPath(); c.arc(t.x + 8, t.y + 2, 2.5, 0, Math.PI * 2); c.arc(t.x + 12, t.y - 4, 1.8, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#dc2626"; c.beginPath(); c.arc(t.x - 10, t.y - 3, 3, 0, Math.PI * 2); c.fill();
+    drawPillTag(c, "Clean!", t.x, t.y + 27, "#fee2e2", "#d7263d");
+    if (t.cleanProg > 0) {
+      c.fillStyle = "#22c55e";
+      c.beginPath(); rrect(c, t.x - 22, t.y + 38, 44 * t.cleanProg, 5, 3); c.fill();
+    }
+  } else {
+    // Tiny cozy napkin holder & vase
+    c.fillStyle = "#fff8ea"; c.fillRect(t.x - 4, t.y - 5, 8, 6);
+    c.fillStyle = "#22c55e"; c.beginPath(); c.arc(t.x + 8, t.y - 5, 3, 0, Math.PI * 2); c.fill();
+    c.fillStyle = "#ef4444"; c.beginPath(); c.arc(t.x + 8, t.y - 7, 1.8, 0, Math.PI * 2); c.fill();
+  }
+}
+
+function drawPad(c, x, y, icon, label, id, price, sold) {
+  const can = !sold && g.money >= price;
+  const bg = sold ? "#dcfce7" : can ? "#fef08a" : "#cbd5e1";
+  const bd = sold ? "#15803d" : can ? "#d97706" : "#64748b";
+  const tx = sold ? "#14532d" : can ? "#78350f" : "#334155";
+  c.save();
+  c.fillStyle = bg; c.beginPath(); rrect(c, x - 34, y - 24, 68, 48, 12); c.fill();
+  if (!sold) c.setLineDash([5, 4]);
+  c.strokeStyle = bd; c.lineWidth = 2.4; c.stroke();
+  c.setLineDash([]);
+  if (g.padTarget === id && g.padProg > 0) {
+    c.fillStyle = "rgba(34,197,94,0.48)";
+    c.beginPath(); rrect(c, x - 34, y - 24, 68 * Math.min(1, g.padProg), 48, 12); c.fill();
+  }
+  c.font = "18px system-ui"; c.fillText(icon, x, y - 6);
+  c.fillStyle = tx; c.font = "900 9.5px system-ui"; c.fillText(label, x, y + 14);
+  c.restore();
+}
+
+function drawChefChar(c, x, y, bob, held, lagX, facing, red) {
+  const py = y - bob;
+  // Shadow
+  c.fillStyle = "rgba(43,29,20,0.28)";
+  c.beginPath(); c.ellipse(x, y + 17, 14, 6, 0, 0, Math.PI * 2); c.fill();
+  // Feet
+  c.fillStyle = "#2b1d14";
+  c.beginPath(); c.ellipse(x - 5, y + 15 - bob * 0.4, 4.5, 3, 0, 0, Math.PI * 2); c.ellipse(x + 5, y + 15 - bob * 0.4, 4.5, 3, 0, 0, Math.PI * 2); c.fill();
+  // White Double-Breasted Chef Coat + Red Neckerchief
+  c.fillStyle = "#ffffff"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.8;
+  c.beginPath(); rrect(c, x - 11, py - 4, 22, 19, 8); c.fill(); c.stroke();
+  // Coat buttons
+  c.fillStyle = "#475569";
+  [[-3, 3], [3, 3], [-3, 8], [3, 8]].forEach(([bx, by]) => { c.beginPath(); c.arc(x + bx, py + by, 1.3, 0, Math.PI * 2); c.fill(); });
+  // Red neckerchief
+  c.fillStyle = "#dc2626"; c.beginPath(); c.moveTo(x - 6, py - 3); c.lineTo(x + 6, py - 3); c.lineTo(x, py + 4); c.closePath(); c.fill();
+  // Cute Arms reaching to hold pizzas!
+  c.fillStyle = "#f2be94"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.4;
+  const armX = held > 0 ? 11 : 13;
+  c.beginPath(); c.arc(x - armX, py + 4, 4, 0, Math.PI * 2); c.arc(x + armX, py + 4, 4, 0, Math.PI * 2); c.fill(); c.stroke();
+  // Head & Expressive Face
+  c.fillStyle = "#f4c298"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.7;
+  c.beginPath(); c.arc(x, py - 11, 10, 0, Math.PI * 2); c.fill(); c.stroke();
+  // Rosy cheeks
+  c.fillStyle = "rgba(244,114,182,0.5)";
+  c.beginPath(); c.arc(x - 5.5, py - 9, 2.2, 0, Math.PI * 2); c.arc(x + 5.5, py - 9, 2.2, 0, Math.PI * 2); c.fill();
+  // Eyes + cheerful mustache
+  c.fillStyle = "#2b1d14";
+  c.beginPath(); c.arc(x - 3.2, py - 12, 1.6, 0, Math.PI * 2); c.arc(x + 3.2, py - 12, 1.6, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = "#5c3416"; c.lineWidth = 1.8;
+  c.beginPath(); c.moveTo(x - 4, py - 7); c.quadraticCurveTo(x, py - 9.5, x + 4, py - 7); c.stroke();
+  // Pleated Chef Toque Hat!
+  c.fillStyle = "#fff"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.6;
+  c.beginPath(); rrect(c, x - 9, py - 24, 18, 8, 3); c.fill(); c.stroke();
+  c.beginPath(); c.arc(x - 6, py - 26, 6.2, 0, Math.PI * 2); c.arc(x, py - 29, 7, 0, Math.PI * 2); c.arc(x + 6, py - 26, 6.2, 0, Math.PI * 2);
+  c.fill(); c.stroke();
+  // Towering swaying pizza stack carried in front/side hands!
+  for (let i = 0; i < held; i++) {
+    const sw = red ? 0 : lagX * (i + 1) * 0.42;
+    drawPizzaBox(c, x + facing * 14 + sw, py - 2 - i * 6.5, 0.88);
+  }
+}
+
+function drawWorkerChar(c, x, y, bob, held, lagX, red) {
+  const py = y - bob;
+  c.fillStyle = "rgba(43,29,20,0.24)";
+  c.beginPath(); c.ellipse(x, y + 16, 13, 5, 0, 0, Math.PI * 2); c.fill();
+  // Green apron over cream shirt
+  c.fillStyle = "#16a34a"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.7;
+  c.beginPath(); rrect(c, x - 10, py - 3, 20, 18, 7); c.fill(); c.stroke();
+  c.fillStyle = "#f2be94";
+  c.beginPath(); c.arc(x, py - 10, 9.5, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = "#2b1d14";
+  c.beginPath(); c.arc(x - 3, py - 11, 1.4, 0, Math.PI * 2); c.arc(x + 3, py - 11, 1.4, 0, Math.PI * 2); c.fill();
+  // Green cap
+  c.fillStyle = "#15803d"; c.beginPath(); c.arc(x, py - 15, 9, Math.PI, 0); c.fill(); c.stroke();
+  if (held > 0) drawPizzaBox(c, x + 12 + (red ? 0 : lagX), py - 2, 0.8);
+}
+
+function drawCustomerChar(c, x, y, pal, type, bob, mood) {
+  const py = y - bob;
+  // Shadow
+  c.fillStyle = "rgba(43,29,20,0.24)";
+  c.beginPath(); c.ellipse(x, y + 15, 13, 5, 0, 0, Math.PI * 2); c.fill();
+  // Cute extra kid peeking for Family type!
+  if (type === "family") {
+    c.fillStyle = "#fb923c"; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.3;
+    c.beginPath(); c.arc(x - 12, py + 2, 6, 0, Math.PI * 2); c.fill(); c.stroke();
+    c.fillStyle = pal.skin; c.beginPath(); c.arc(x - 12, py - 4, 5, 0, Math.PI * 2); c.fill(); c.stroke();
+  }
+  // Shoulders & shirt
+  c.fillStyle = pal.shirt; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.6;
+  c.beginPath(); rrect(c, x - 10, py - 3, 20, 17, 7); c.fill(); c.stroke();
+  // Backpack straps for Student
+  if (type === "student") {
+    c.fillStyle = "#fde047"; c.fillRect(x - 7, py - 2, 3, 12); c.fillRect(x + 4, py - 2, 3, 12);
+  }
+  // Head & Hair
+  c.fillStyle = pal.skin; c.strokeStyle = "#2b1d14"; c.lineWidth = 1.6;
+  c.beginPath(); c.arc(x, py - 10, 9.5, 0, Math.PI * 2); c.fill(); c.stroke();
+  c.fillStyle = pal.hair;
+  c.beginPath(); c.arc(x, py - 13, 9.2, Math.PI, 0); c.fill();
+  // Eyes & cheeks / VIP sunglasses
+  if (type === "vip") {
+    c.fillStyle = "#111827";
+    c.fillRect(x - 7, py - 12, 6, 4); c.fillRect(x + 1, py - 12, 6, 4); c.fillRect(x - 1, py - 11, 2, 1.5);
+    // Golden crown!
+    c.fillStyle = "#facc15"; c.strokeStyle = "#92400e"; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(x - 7, py - 19); c.lineTo(x - 5, py - 26); c.lineTo(x, py - 21); c.lineTo(x + 5, py - 26); c.lineTo(x + 7, py - 19); c.closePath(); c.fill(); c.stroke();
+  } else {
+    c.fillStyle = "#2b1d14";
+    c.beginPath(); c.arc(x - 3, py - 10, 1.4, 0, Math.PI * 2); c.arc(x + 3, py - 10, 1.4, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = mood === 2 ? "#b91c1c" : "#8b4513"; c.lineWidth = 1.4;
+    c.beginPath();
+    if (mood === 2) c.arc(x, py - 4, 3, Math.PI, 0);
+    else c.arc(x, py - 8, 2.8, 0.2, Math.PI - 0.2);
+    c.stroke();
+  }
+}
+
+function drawCar(c, car) {
+  c.fillStyle = "rgba(0,0,0,0.32)"; c.fillRect(4, car.y + 3, 20, 38);
+  // Tires
+  c.fillStyle = "#111827";
+  [[1, 5], [1, 27], [19, 5], [19, 27]].forEach(([ox, oy]) => c.fillRect(ox, car.y + oy, 3, 8));
+  // Body
+  c.fillStyle = car.col; c.strokeStyle = "#111827"; c.lineWidth = 1.5;
+  c.beginPath(); rrect(c, 3, car.y, 18, 38, 6); c.fill(); c.stroke();
+  // Windshield & rear glass
+  c.fillStyle = "#bae6fd"; c.fillRect(5, car.y + 9, 14, 9); c.fillRect(5, car.y + 24, 14, 6);
+  // Headlights
+  c.fillStyle = "#fef08a"; c.fillRect(5, car.y + 36, 4, 2); c.fillRect(15, car.y + 36, 4, 2);
+  if (!car.out) {
+    c.beginPath(); rrect(c, 26, car.y + 8, 34, 20, 8);
+    c.fillStyle = "#fff"; c.fill(); c.strokeStyle = "#2b1d14"; c.lineWidth = 1.6; c.stroke();
+    drawPizzaSlice(c, 36, car.y + 18);
+    c.fillStyle = "#2b1d14"; c.font = "900 11px system-ui"; c.fillText(car.need, 50, car.y + 19);
+  }
+}
+
+/* =========================================================================
+   6. RESULT CARD & SUPABASE LEADERBOARD
+========================================================================= */
+function finish() {
+  stopLoop(); g.ended = true;
+  const goal = TARGET[lv], won = g.served >= goal;
+  const stars = [goal, goal + 2, goal + 4].filter(n => g.served >= n).length;
+  let pts = 0;
+  if (won) {
+    pts = Math.max(0, 50 + stars * 30 + (g.after ? 20 : 0) + (save.played ? 0 : 40) - g.lost * 4);
+    save.played = true;
+    save.level = Math.max(save.level || 1, Math.min(5, lv + 1));
+    save.stars = { ...save.stars, [lv]: Math.max(save.stars?.[lv] || 0, stars) };
+    sfx.win();
+  } else sfx.lose();
+  save.points += pts; save.best = Math.max(save.best || 0, pts);
+  persist();
+
+  app.innerHTML = `<div class="card">
+    <h1 style="margin-top:0">${won ? "Level Cleared!" : "Target Missed"}</h1>
+    <div class="stars-big" aria-label="${stars} out of 3 stars">${[1,2,3].map(n=>`<span class="${n<=stars?"on":"off"}">★</span>`).join("")}</div>
+    <p style="font-size:1.3rem;font-weight:900;margin:2px 0"><b>${pts}</b> points</p>
+    <div class="stats-grid">
+      <div class="stat-box"><span>Served</span><span>${g.served} / ${goal}</span></div>
+      <div class="stat-box"><span>Lost Angry</span><span>${g.lost}</span></div>
+      <div class="stat-box"><span>Cash Earned</span><span>₹${g.earned}</span></div>
+      <div class="stat-box"><span>3★ Goal</span><span>${goal + 4}</span></div>
+    </div>
+    <p style="font-size:.86rem">A baker has to cook, serve, collect cash, and clean all at the same time.</p>
+    ${SUPABASE_URL && pts ? `<p class="row" style="justify-content:center"><input id="name" maxlength="20" placeholder="Nickname"> <button onclick="send(${pts},this)">Post score</button></p>` : ""}
+    <div class="row" style="justify-content:center;margin-top:10px">
+      ${won && lv < 5 ? `<button class="go" onclick="lv++;start()">Next Level →</button>` : `<button class="go" onclick="start()">↻ Play Again</button>`}
+      <button onclick="brief()">Levels</button>
+      <button onclick="menu()">All Jobs</button>
+    </div>
+  </div>`;
+}
+
+async function db(query, body) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/scores${query}`, {
+    method: body ? "POST" : "GET",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+    body: body && JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error(r.status);
+  return body ? null : r.json();
+}
+async function send(points, btn) {
+  btn.disabled = true;
+  try { await db("", { name: $("name").value.trim() || "Player", points }); btn.textContent = "Posted ✓"; }
+  catch (e) { btn.disabled = false; btn.textContent = "Failed, retry"; }
+}
+async function board() {
+  const el = $("board");
+  if (!SUPABASE_URL) return el.innerHTML = `<div class="board-list"><p>Online leaderboard isn't connected yet.</p></div>`;
+  try {
+    const rows = await db("?select=name,points&order=points.desc&limit=10");
+    el.innerHTML = "";
+    const box = Object.assign(document.createElement("div"), { className: "board-list" });
+    rows.forEach((r, i) => box.appendChild(Object.assign(document.createElement("p"), { textContent: `${i + 1}. ${r.name}: ${r.points}` })));
+    el.appendChild(box);
+  } catch (e) { el.innerHTML = `<div class="board-list"><p>Couldn't load the leaderboard.</p></div>`; }
+}
+
+/* =========================================================================
+   7. FORENSIC INVESTIGATOR — 5 Hidden-Object Cases, Lab Mini-Tasks & Twists
+   (Kept completely separate from Pizza Baker; shares save "akb" & Supabase!)
+========================================================================= */
+const fxShuffle = a => { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
+const fxFmt = s => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, "0")}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
+let fx = null;
+function fxStopTimer() { if (fx && fx.timer) { clearInterval(fx.timer); fx.timer = null; } }
+function fxOpenModal(html) { $("fxModalSheet").innerHTML = html; $("fxModal").classList.add("open"); }
+function fxCloseModal() { $("fxModal").classList.remove("open"); }
+$("fxModal").addEventListener("click", e => { if (e.target === $("fxModal") && $("fxMClose")) fxCloseModal(); });
+
+function fxPortrait(p) {
+  const skin = p.skin || "#d9a074", hair = p.hair || "#241b17", shirt = p.shirt || "#3a5a8c", acc = p.accent || "#ffc43d";
+  const gl = p.glasses ? `<rect x="21" y="34" width="13" height="9" rx="3" fill="none" stroke="#1e2438" stroke-width="2.4"/><rect x="38" y="34" width="13" height="9" rx="3" fill="none" stroke="#1e2438" stroke-width="2.4"/><line x1="34" y1="38" x2="38" y2="38" stroke="#1e2438" stroke-width="2.2"/>` : "";
+  const hat = p.hat === "cap" ? `<path d="M16 27 Q36 10 56 27 Z" fill="${acc}" stroke="#17234d" stroke-width="2"/><rect x="16" y="25" width="44" height="5" rx="2.5" fill="${acc}"/>` : p.hat === "beanie" ? `<path d="M17 28 Q36 8 55 28 Z" fill="${acc}" stroke="#17234d" stroke-width="2"/>` : "";
+  const lh = p.longHair ? `<path d="M15 30 Q12 52 20 62 L52 62 Q60 52 57 30 Z" fill="${hair}"/>` : "";
+  const bd = p.beard ? `<path d="M23 45 Q36 59 49 45 Q47 54 36 56 Q25 54 23 45 Z" fill="${hair}" opacity=".88"/>` : "";
+  return `<svg viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" fill="#22336a"/>${lh}<path d="M11 72 Q15 54 36 54 Q57 54 61 72 Z" fill="${shirt}" stroke="#17234d" stroke-width="2"/><rect x="31" y="48" width="10" height="9" rx="3" fill="${skin}"/><ellipse cx="36" cy="36" rx="17" ry="19" fill="${skin}" stroke="#17234d" stroke-width="1.5"/>${bd}<circle cx="28" cy="38" r="2.5" fill="#1e2438"/><circle cx="44" cy="38" r="2.5" fill="#1e2438"/><path d="M31 46 Q36 49 41 46" fill="none" stroke="#6c3926" stroke-width="2" stroke-linecap="round"/>${gl}<path d="M17 31 Q20 13 36 13 Q52 13 55 31 Q46 21 36 23 Q26 21 17 31 Z" fill="${hair}"/>${hat}</svg>`;
+}
+
+const FX_ITEMS = {
+  flour_scoop: `<path d="M-16 4 L2 -10 L14 2 L-4 16 Z" fill="#cfd6e3" stroke="#17234d" stroke-width="2"/><rect x="6" y="-12" width="13" height="5" rx="2.5" transform="rotate(42 12 -9)" fill="#8c5a32" stroke="#17234d" stroke-width="1.6"/>`,
+  pizza_cutter: `<circle cx="-8" cy="8" r="10" fill="#dfe6f0" stroke="#17234d" stroke-width="2"/><path d="M-1 1 L15 -14" stroke="#d7263d" stroke-width="7" stroke-linecap="round"/>`,
+  brass_key: `<circle cx="-11" cy="0" r="8" fill="#ffc43d" stroke="#17234d" stroke-width="2"/><path d="M-3 0 L18 0 L18 7 M12 0 L12 6" fill="none" stroke="#ffc43d" stroke-width="4.5" stroke-linecap="round"/>`,
+  receipt: `<path d="M-12 -16 L12 -16 L12 16 L7 13 L2 16 L-3 13 L-8 16 L-12 13 Z" fill="#fff8ea" stroke="#17234d" stroke-width="2"/><line x1="-7" y1="-6" x2="7" y2="-6" stroke="#17234d" stroke-width="2"/>`,
+  cap: `<path d="M-15 6 Q-12 -12 4 -10 Q15 -9 16 6 Z" fill="#d7263d" stroke="#17234d" stroke-width="2"/><path d="M-16 6 Q0 10 20 6 Q18 11 4 11 Z" fill="#a6182c"/>`,
+  timer: `<circle cx="0" cy="2" r="14" fill="#fff3da" stroke="#d7263d" stroke-width="3"/><path d="M0 2 L0 -6 M0 2 L6 4" stroke="#17234d" stroke-width="2.4" stroke-linecap="round"/>`,
+  oven_mitt: `<path d="M-12 14 L-12 -2 Q-12 -14 0 -14 Q10 -14 10 -2 L10 0 L15 -4 Q19 -4 17 2 L10 14 Z" fill="#2e8b57" stroke="#17234d" stroke-width="2"/>`,
+  apron_tag: `<rect x="-14" y="-9" width="28" height="18" rx="4" fill="#17234d" stroke="#ffc43d" stroke-width="2"/><rect x="-10" y="-4" width="12" height="8" rx="1.5" fill="#fbe6c2"/>`,
+  bell: `<path d="M-13 9 Q-11 -10 0 -12 Q11 -10 13 9 Z" fill="#ffc43d" stroke="#17234d" stroke-width="2"/><rect x="-16" y="9" width="32" height="5" rx="2" fill="#c98e0f"/>`,
+  notepad: `<rect x="-12" y="-15" width="24" height="30" rx="3" fill="#fbe6c2" stroke="#17234d" stroke-width="2"/><rect x="-12" y="-15" width="24" height="7" fill="#d7263d"/>`,
+  chalk: `<rect x="-14" y="-5" width="28" height="10" rx="4" transform="rotate(-18)" fill="#f0f4ff" stroke="#17234d" stroke-width="2"/>`,
+  ribbon: `<path d="M-10 -6 L10 -6 L10 14 L0 8 L-10 14 Z" fill="#3b82f6" stroke="#17234d" stroke-width="2"/><circle cx="0" cy="-6" r="9" fill="#ffc43d" stroke="#17234d" stroke-width="2"/>`,
+  whistle: `<path d="M-16 0 Q-16 -10 -4 -10 L14 -10 L14 -3 L4 -3 Q4 10 -6 10 Q-16 10 -16 0 Z" fill="#d6dfee" stroke="#17234d" stroke-width="2"/>`,
+  id_badge: `<rect x="-12" y="-11" width="24" height="25" rx="3" fill="#fff8ea" stroke="#17234d" stroke-width="2"/><rect x="-12" y="-11" width="24" height="6" fill="#22336a"/>`,
+  glasses: `<rect x="-16" y="-5" width="13" height="10" rx="3" fill="#b8e1ff" stroke="#17234d" stroke-width="2"/><rect x="3" y="-5" width="13" height="10" rx="3" fill="#b8e1ff" stroke="#17234d" stroke-width="2"/>`,
+  trophy_base: `<rect x="-14" y="4" width="28" height="10" rx="2" fill="#6d4323" stroke="#17234d" stroke-width="2"/><rect x="-8" y="-3" width="16" height="7" fill="#ffc43d"/>`,
+  medal: `<path d="M-8 -15 L0 0 L8 -15" fill="none" stroke="#d7263d" stroke-width="5"/><circle cx="0" cy="4" r="10" fill="#ffc43d" stroke="#17234d" stroke-width="2"/>`,
+  padlock: `<path d="M-8 -3 L-8 -9 Q-8 -17 0 -17 Q8 -17 8 -9 L8 -3" fill="none" stroke="#cfd8e3" stroke-width="4"/><rect x="-12" y="-3" width="24" height="18" rx="3" fill="#ffc43d" stroke="#17234d" stroke-width="2"/>`,
+  chalk_brush: `<rect x="-15" y="-6" width="30" height="9" rx="2" fill="#8c5a32" stroke="#17234d" stroke-width="2"/><rect x="-15" y="3" width="30" height="6" rx="2" fill="#e6eef8"/>`,
+  notebook: `<rect x="-12" y="-14" width="24" height="28" rx="3" fill="#3a5a8c" stroke="#17234d" stroke-width="2"/>`,
+  wrench: `<path d="M-13 11 L6 -8 A8 8 0 0 1 16 -2 L10 0 L8 4 L12 8 A8 8 0 0 1 0 5 L-9 15 Z" fill="#cbd5e1" stroke="#17234d" stroke-width="2"/>`,
+  spark_plug: `<rect x="-5" y="-16" width="10" height="12" rx="2" fill="#f8fafc" stroke="#17234d" stroke-width="2"/><rect x="-4" y="3" width="8" height="10" fill="#cbd5e1"/>`,
+  oil_can: `<rect x="-11" y="-4" width="18" height="18" rx="3" fill="#d7263d" stroke="#17234d" stroke-width="2"/><path d="M7 -2 L18 -10 L18 -7 L7 4 Z" fill="#ffc43d"/>`,
+  glove: `<path d="M-10 14 L-10 -6 L-6 -12 L6 -12 L6 -4 L12 -4 L12 6 L6 14 Z" fill="#2c3e66" stroke="#17234d" stroke-width="2"/>`,
+  torch: `<rect x="-14" y="-5" width="22" height="10" rx="2" fill="#ffc43d" stroke="#17234d" stroke-width="2"/><polygon points="8,-8 17,-10 17,10 8,8" fill="#17234d"/>`,
+  tape: `<circle cx="0" cy="0" r="14" fill="#252c3d" stroke="#17234d" stroke-width="2"/><circle cx="0" cy="0" r="6" fill="#fbe6c2"/>`,
+  fuse: `<rect x="-14" y="-6" width="28" height="12" rx="4" fill="#d9f3e4" stroke="#17234d" stroke-width="2"/><line x1="-7" y1="0" x2="7" y2="0" stroke="#d7263d" stroke-width="2"/>`,
+  pliers: `<path d="M-10 15 L-2 2 L-8 -12 L-1 -12 L2 -2 L5 -12 L11 -12 L4 2 L12 15" fill="none" stroke="#d7263d" stroke-width="4.5" stroke-linecap="round"/>`,
+  rag: `<path d="M-14 -4 Q-4 -14 10 -6 Q16 4 6 12 Q-8 14 -14 4 Z" fill="#4f7cac" stroke="#17234d" stroke-width="2"/>`,
+  bolt: `<polygon points="0,-13 11,-7 11,7 0,13 -11,7 -11,-7" fill="#cbd5e1" stroke="#17234d" stroke-width="2"/>`,
+  barcode: `<rect x="-15" y="-11" width="30" height="22" rx="2" fill="#fff8ea" stroke="#17234d" stroke-width="2"/><path d="M-10 -6 V6 M-5 -6 V6 M0 -6 V6 M5 -6 V6 M10 -6 V6" stroke="#17234d" stroke-width="2"/>`,
+  coin_pouch: `<path d="M-10 -10 Q0 -4 10 -10 L13 8 Q0 16 -13 8 Z" fill="#d99b16" stroke="#17234d" stroke-width="2"/>`,
+  scanner: `<path d="M-10 -12 L14 -10 L12 0 L-4 2 L-8 15 L-15 13 Z" fill="#2c3e66" stroke="#17234d" stroke-width="2"/>`,
+  milk_cap: `<circle cx="0" cy="0" r="12" fill="#ef4444" stroke="#17234d" stroke-width="2"/>`,
+  price_tag: `<polygon points="-14,-8 6,-8 15,0 6,8 -14,8" fill="#ffc43d" stroke="#17234d" stroke-width="2"/>`,
+  box_cutter: `<rect x="-15" y="-6" width="26" height="12" rx="3" fill="#ffc43d" stroke="#17234d" stroke-width="2"/><polygon points="11,-3 18,-3 15,4 11,4" fill="#cbd5e1"/>`,
+  pen: `<rect x="-16" y="-4" width="26" height="8" rx="3" transform="rotate(-30)" fill="#2e8b57" stroke="#17234d" stroke-width="2"/>`,
+  coin: `<circle cx="0" cy="0" r="13" fill="#e2e8f0" stroke="#17234d" stroke-width="2"/><circle cx="0" cy="0" r="8" fill="none" stroke="#64748b" stroke-width="1.5"/>`,
+  velvet_tag: `<rect x="-14" y="-9" width="28" height="18" rx="3" fill="#7f1d1d" stroke="#ffc43d" stroke-width="2"/>`,
+  lens: `<circle cx="-3" cy="-3" r="10" fill="#bae6fd" stroke="#17234d" stroke-width="2.5"/><line x1="5" y1="5" x2="15" y2="15" stroke="#8c5a32" stroke-width="5" stroke-linecap="round"/>`,
+  ticket: `<rect x="-15" y="-9" width="30" height="18" rx="3" fill="#ffc43d" stroke="#17234d" stroke-width="2"/>`,
+  scarf: `<path d="M-14 -8 Q-4 -14 14 -6 L10 10 Q-2 6 -12 12 Z" fill="#9333ea" stroke="#17234d" stroke-width="2"/>`,
+  battery: `<rect x="-12" y="-7" width="22" height="14" rx="2" fill="#22336a" stroke="#17234d" stroke-width="2"/><rect x="10" y="-3.5" width="4" height="7" fill="#ffc43d"/>`,
+  watch: `<rect x="-5" y="-16" width="10" height="32" rx="2" fill="#6d4323"/><circle cx="0" cy="0" r="10" fill="#fff8ea" stroke="#ffc43d" stroke-width="2.5"/>`,
+  brochure: `<rect x="-14" y="-10" width="28" height="20" rx="2" fill="#fff8ea" stroke="#17234d" stroke-width="2"/>`,
+  badge_pin: `<circle cx="0" cy="0" r="11" fill="#d7263d" stroke="#ffc43d" stroke-width="2.5"/>`,
+  usb: `<rect x="-10" y="-6" width="18" height="12" rx="2" fill="#17234d" stroke="#ffc43d" stroke-width="1.8"/><rect x="8" y="-4" width="7" height="8" fill="#cbd5e1"/>`,
+  decoy_mug: `<rect x="-10" y="-8" width="18" height="19" rx="3" fill="#e5b842" stroke="#17234d" stroke-width="2"/>`,
+  decoy_coin: `<circle cx="0" cy="0" r="10" fill="#e2b33c" stroke="#17234d" stroke-width="2"/>`,
+  decoy_eraser: `<rect x="-14" y="-6" width="28" height="12" rx="2" fill="#f472b6" stroke="#17234d" stroke-width="2"/>`
+};
+const fxIcon = id => `<svg viewBox="-22 -22 44 44" aria-hidden="true">${FX_ITEMS[id] || FX_ITEMS.brass_key}</svg>`;
+
+const FX_SCENES = {
+  pizza: `<rect width="800" height="480" fill="#f5e2bf"/><rect x="0" y="210" width="800" height="58" fill="#c64336"/><rect x="0" y="340" width="800" height="140" fill="#d9c29c"/><path d="M40 345 L40 165 Q145 75 250 165 L250 345 Z" fill="#9c422c" stroke="#17234d" stroke-width="3"/><path d="M90 290 L90 220 Q145 168 200 220 L200 290 Z" fill="#2c1914"/><ellipse cx="145" cy="282" rx="38" ry="9" fill="#ff9f1c"/><rect x="305" y="42" width="175" height="58" rx="8" fill="#17234d" stroke="#ffc43d" stroke-width="4"/><text x="392" y="76" text-anchor="middle" fill="#ffc43d" font-size="18" font-weight="900">PIZZERIA</text><rect x="270" y="275" width="490" height="24" rx="5" fill="#d8aa70" stroke="#17234d" stroke-width="2.5"/><rect x="282" y="299" width="466" height="92" fill="#8c5a32" stroke="#17234d" stroke-width="2.5"/>`,
+  school: `<rect width="800" height="480" fill="#e6edd8"/><rect x="0" y="250" width="800" height="90" fill="#88a684"/><rect x="0" y="340" width="800" height="140" fill="#c7b59b"/><rect x="28" y="96" width="168" height="260" fill="#4f6d9a" stroke="#17234d" stroke-width="3"/><rect x="228" y="58" width="290" height="142" rx="6" fill="#234c3a" stroke="#7c4a24" stroke-width="8"/><text x="373" y="128" text-anchor="middle" fill="#ffc43d" font-size="18" font-weight="900">SCHOOL HALL</text><rect x="556" y="74" width="212" height="248" rx="6" fill="#6e4422" stroke="#17234d" stroke-width="3"/><rect x="572" y="92" width="180" height="202" fill="#c7e8f5" opacity=".65"/>`,
+  garage: `<rect width="800" height="480" fill="#2a3247"/><rect x="0" y="328" width="800" height="152" fill="#3e4659"/><rect x="40" y="52" width="290" height="240" fill="#4b556b" stroke="#17234d" stroke-width="3"/><rect x="370" y="238" width="390" height="22" fill="#b7966e"/><rect x="382" y="260" width="366" height="82" fill="#a82032"/><path d="M55 362 L85 320 L195 314 L268 272 L365 278 L420 330 L432 378 L55 378 Z" fill="#f59e0b" stroke="#17234d" stroke-width="3"/>`,
+  supermarket: `<rect width="800" height="480" fill="#eef4fa"/><rect x="0" y="340" width="800" height="140" fill="#d8e2ec"/><rect x="0" y="0" width="800" height="44" fill="#17234d"/><text x="400" y="29" text-anchor="middle" fill="#ffc43d" font-size="20" font-weight="900">FRESHMART • LANE 3</text><rect x="26" y="72" width="235" height="275" rx="5" fill="#cbd5e1" stroke="#17234d" stroke-width="2.5"/><rect x="310" y="268" width="450" height="24" fill="#334155"/><rect x="322" y="292" width="426" height="98" fill="#1e824c"/>`,
+  museum: `<rect width="800" height="480" fill="#4b2e4c"/><rect x="0" y="335" width="800" height="145" fill="#d8cfc3"/><rect x="336" y="246" width="128" height="145" fill="#fbe6c2" stroke="#17234d" stroke-width="3"/><path d="M342 232 L342 155 Q400 105 458 155 L458 232 Z" fill="#b8e1ff" opacity=".35" stroke="#fff" stroke-width="2.5"/><text x="400" y="306" text-anchor="middle" fill="#d7263d" font-size="13" font-weight="900">STOLEN</text>`
+};
+
+const FORENSIC_CASES = [
+  {
+    id: 1, title: "Missing Recipe Book", scene: "pizza", sceneName: "Pizza Shop", itemsNeeded: 6, timeSec: 120, suspectCount: 3, twistType: "tutorial", twistLabel: "Tutorial",
+    story: "Chef Kabir’s secret sourdough recipe book vanished before the weekend rush. Search the kitchen, test 3 clues, question staff, and catch the thief!",
+    whyHard: "Even in a calm kitchen, small clues overlap—checking every trait keeps you from blaming the wrong helper.",
+    itemPool: [{id:"flour_scoop",label:"Scoop"},{id:"pizza_cutter",label:"Cutter"},{id:"brass_key",label:"Key"},{id:"receipt",label:"Receipt"},{id:"cap",label:"Red Cap"},{id:"timer",label:"Timer"},{id:"oven_mitt",label:"Mitt"},{id:"apron_tag",label:"Tag"},{id:"bell",label:"Bell"},{id:"notepad",label:"Pad"}],
+    spawnSlots: [{x:145,y:274},{x:88,y:400},{x:175,y:400},{x:325,y:142},{x:412,y:142},{x:375,y:208},{x:455,y:208},{x:325,y:280},{x:418,y:280},{x:515,y:280},{x:695,y:280},{x:612,y:234},{x:396,y:412},{x:726,y:415}],
+    traitPools: { fingerprint:["Dough-smudged thumb","Fine scar on thumb","Ink-stained finger"], torn_note:["Uses green gel pen","Signs with a star","Writes in ALL CAPS"], shoeprint:["Zig-zag sneaker tread","Worn-down left heel","Flat rubber slip-ons"] },
+    noteTemplates: { "Uses green gel pen":["KEEP BOOK","SAFE TILL","9 PM IN","MY BAG!"], "Signs with a star":["COPY THE","DOUGH MIX","BEFORE","CLOSING ★"], "Writes in ALL CAPS":["OPEN BIG","OVEN TIN","TAKE RED","BOOK NOW"] },
+    suspects: [
+      { id:"rohan", name:"Rohan Mehta", role:"Delivery Rider", portrait:{skin:"#c98a5b",shirt:"#d7263d",accent:"#ffc43d",hat:"cap"}, alibi:"I parked outside checking addresses.", motive:"My cousin jokes about wanting Kabir’s recipe." },
+      { id:"meera", name:"Meera Nair", role:"Cashier", portrait:{skin:"#d8a175",shirt:"#1e824c",longHair:true,glasses:true}, alibi:"I counted receipts near the window.", motive:"I asked to train as baker and was told no." },
+      { id:"tarun", name:"Tarun Das", role:"Cleaner", portrait:{skin:"#b97b4c",shirt:"#3a5a8c",beard:true}, alibi:"I swept under tables before the rush.", motive:"I wanted to learn the recipe after two years." }
+    ]
+  },
+  {
+    id: 2, title: "Vanished Trophy", scene: "school", sceneName: "School Hall", itemsNeeded: 8, timeSec: 110, suspectCount: 3, twistType: "decoys", twistLabel: "Similar Decoys",
+    story: "The Golden Quiz Cup disappeared from Vidya High’s cabinet. Watch out for lookalike decoys!",
+    whyHard: "Distractions and near-matches slow you down under pressure.",
+    itemPool: [{id:"chalk",label:"Chalk"},{id:"ribbon",label:"Ribbon"},{id:"whistle",label:"Whistle"},{id:"id_badge",label:"Badge"},{id:"glasses",label:"Glasses"},{id:"trophy_base",label:"Stand"},{id:"medal",label:"Medal"},{id:"padlock",label:"Lock"},{id:"chalk_brush",label:"Duster"},{id:"notebook",label:"Notes"},{id:"brass_key",label:"Key"}],
+    decoyPool: [{id:"decoy_mug",label:"Mug"},{id:"decoy_coin",label:"Coin"},{id:"decoy_eraser",label:"Eraser"}],
+    spawnSlots: [{x:64,y:186},{x:116,y:266},{x:168,y:196},{x:262,y:196},{x:356,y:196},{x:472,y:196},{x:288,y:294},{x:428,y:284},{x:598,y:146},{x:706,y:214},{x:626,y:276},{x:716,y:278},{x:300,y:392},{x:416,y:392},{x:516,y:392}],
+    traitPools: { fingerprint:["Chalk-dusted thumb","Smudged index print","Clean ridged whorl"], torn_note:["Stars on letter i","Underlines every time","Slanted cursive note"], shoeprint:["Canvas tennis tread","Wide cleat sports sole","Flat school-shoe heel"] },
+    noteTemplates: { "Stars on letter i":["H★DE CUP","BEH★ND","LOCKER 3","BEFORE 8"], "Underlines every time":["MEET AT","07:45 AM","BY HALL","CABINET!"], "Slanted cursive note":["Return","golden","cup after","assembly"] },
+    suspects: [
+      { id:"ananya", name:"Ananya Rao", role:"Quiz Captain", portrait:{skin:"#d8a175",shirt:"#3a5a8c",longHair:true}, alibi:"I finalized tie-breakers at the board.", motive:"We feared the cup would go to rivals." },
+      { id:"vikram", name:"Vikram Joshi", role:"Lab Assistant", portrait:{skin:"#c4865a",shirt:"#1e824c",glasses:true,beard:true}, alibi:"I dropped a spare key at the notice board.", motive:"Quiz Club took my science shelf." },
+      { id:"priya", name:"Priya Kulkarni", role:"Sports Prefect", portrait:{skin:"#b8764a",shirt:"#d7263d",hat:"cap"}, alibi:"I lined up morning parade by the stairs.", motive:"Our track medals got shoved behind lockers." }
+    ]
+  },
+  {
+    id: 3, title: "Sabotaged Car", scene: "garage", sceneName: "Auto Garage", itemsNeeded: 9, timeSec: 100, suspectCount: 4, twistType: "dark_torch", twistLabel: "Dark Torch",
+    story: "Power is out at Sharma Auto Works after someone unclipped the rally car’s wires. Drag to aim your torch!",
+    whyHard: "Tunnel vision hides the full picture—steady sweeps beat rushing.",
+    itemPool: [{id:"wrench",label:"Wrench"},{id:"spark_plug",label:"Plug"},{id:"oil_can",label:"Oil Can"},{id:"glove",label:"Glove"},{id:"torch",label:"Torch"},{id:"tape",label:"Tape"},{id:"fuse",label:"Fuse"},{id:"pliers",label:"Pliers"},{id:"rag",label:"Rag"},{id:"bolt",label:"Bolt"},{id:"brass_key",label:"Key"},{id:"padlock",label:"Lock"}],
+    spawnSlots: [{x:106,y:162},{x:224,y:212},{x:276,y:118},{x:438,y:138},{x:562,y:126},{x:682,y:156},{x:436,y:232},{x:568,y:234},{x:696,y:234},{x:168,y:318},{x:292,y:342},{x:446,y:344},{x:616,y:326},{x:714,y:400}],
+    traitPools: { fingerprint:["Grease-ringed thumb","Latex glove mark","Tiny nick on loop"], torn_note:["Mechanic shorthand","Circles key numbers","Blocky marker ink"], shoeprint:["Steel-toe tread","Oil-spotted runner","Worn brake-pedal heel"] },
+    noteTemplates: { "Mechanic shorthand":["PULL SPK","PLUGS &","FUSE B4","06:00 HR"], "Circles key numbers":["BAY ②","KILL ⑤","WIRE AT","MID ③ HR"], "Blocky marker ink":["CUT MAIN","POWER TO","STALL NO","7 CAR!!"] },
+    suspects: [
+      { id:"dev", name:"Dev Patel", role:"Mechanic", portrait:{skin:"#c98a5b",shirt:"#2563eb",hat:"beanie"}, alibi:"I locked the oil cabinet at 8 PM.", motive:"Skipped me for the pit-crew trip." },
+      { id:"kavita", name:"Kavita Sen", role:"Rival Driver", portrait:{skin:"#d8a175",shirt:"#d7263d",longHair:true}, alibi:"I grabbed spare helmet visors.", motive:"If this car qualifies, my team loses." },
+      { id:"imran", name:"Imran Khan", role:"Parts Clerk", portrait:{skin:"#bd7c4d",shirt:"#1e824c",glasses:true,beard:true}, alibi:"I counted spark plugs in the back.", motive:"Cut my bonus over a late invoice." },
+      { id:"sonia", name:"Sonia Verma", role:"Night Guard", portrait:{skin:"#c2865c",shirt:"#3a5a8c",hat:"cap"}, alibi:"Patrolled outside; heard a fuse pop.", motive:"Double shifts with no extra pay." }
+    ]
+  },
+  {
+    id: 4, title: "Empty Cash Box", scene: "supermarket", sceneName: "FreshMart", itemsNeeded: 10, timeSec: 90, suspectCount: 4, twistType: "false_statement", twistLabel: "One False Story",
+    story: "Cash Drawer #3 was emptied during restock. One suspect’s alibi contradicts the lab clues!",
+    whyHard: "Cross-checking claims exposes lies fast.",
+    itemPool: [{id:"barcode",label:"Barcode"},{id:"coin_pouch",label:"Pouch"},{id:"scanner",label:"Scanner"},{id:"milk_cap",label:"Cap"},{id:"price_tag",label:"Tag"},{id:"box_cutter",label:"Cutter"},{id:"pen",label:"Pen"},{id:"receipt",label:"Slip"},{id:"brass_key",label:"Key"},{id:"apron_tag",label:"Badge"},{id:"tape",label:"Tape"},{id:"notepad",label:"Log"}],
+    spawnSlots: [{x:64,y:122},{x:158,y:122},{x:224,y:122},{x:104,y:186},{x:212,y:186},{x:124,y:252},{x:220,y:252},{x:344,y:258},{x:432,y:258},{x:582,y:252},{x:702,y:124},{x:724,y:190},{x:416,y:422},{x:656,y:412}],
+    traitPools: { fingerprint:["Tape smudge print","Thermal ink trace","Fine thumb nick"], torn_note:["Writes LANE-3 dashed","Two exclamation marks","Green stock pen"], shoeprint:["Deep-lug boot","Checkered sneaker","Narrow flat heel"] },
+    noteTemplates: { "Writes LANE-3 dashed":["CLEAR","LANE-3","DURING","RESTOCK"], "Two exclamation marks":["KEY IS","UNDER","BASKET!!","HURRY!!"], "Green stock pen":["EMPTY","DRAWER 3","SLIP OUT","BACK DOOR"] },
+    falseAlibiBuilder: s => `“I wasn’t even wearing ${s.traits.shoeprint.toLowerCase()} today—never went near Lane 3!”`,
+    suspects: [
+      { id:"arjun", name:"Arjun Reddy", role:"Stocker", portrait:{skin:"#b97b4c",shirt:"#f59e0b",hat:"beanie"}, alibi:"Stacked cereal in Aisle 1.", motive:"Needed cash for scooter repairs." },
+      { id:"neha", name:"Neha Gupta", role:"Billing Clerk", portrait:{skin:"#dfa87c",shirt:"#1e824c",longHair:true,glasses:true}, alibi:"Fetched change from the safe.", motive:"Shortage came out of my tips." },
+      { id:"ramesh", name:"Ramesh Iyer", role:"Dairy Vendor", portrait:{skin:"#c4865a",shirt:"#3a5a8c",beard:true}, alibi:"Unloaded crates into the chiller.", motive:"Invoice delayed three weeks." },
+      { id:"zoya", name:"Zoya Malik", role:"Supervisor", portrait:{skin:"#d1976b",shirt:"#d7263d",longHair:true}, alibi:"Checked CCTV at the desk.", motive:"Rumors the branch may close." }
+    ]
+  },
+  {
+    id: 5, title: "Museum Coin Theft", scene: "museum", sceneName: "Heritage Hall", itemsNeeded: 12, timeSec: 90, suspectCount: 5, twistType: "planted_clue", twistLabel: "Planted Clue",
+    story: "A rare 1892 silver token vanished. ONE lab clue is planted to frame someone innocent—question everyone to disprove it!",
+    whyHard: "Investigators must question evidence itself—one planted clue can trap the innocent.",
+    itemPool: [{id:"coin",label:"Token"},{id:"velvet_tag",label:"Tag"},{id:"lens",label:"Lens"},{id:"ticket",label:"Ticket"},{id:"scarf",label:"Scarf"},{id:"battery",label:"Battery"},{id:"watch",label:"Watch"},{id:"brochure",label:"Guide"},{id:"badge_pin",label:"Pin"},{id:"usb",label:"USB"},{id:"glove",label:"Glove"},{id:"brass_key",label:"Key"},{id:"pen",label:"Pen"},{id:"receipt",label:"Slip"}],
+    spawnSlots: [{x:96,y:158},{x:178,y:160},{x:118,y:266},{x:204,y:266},{x:318,y:222},{x:400,y:214},{x:484,y:222},{x:632,y:158},{x:716,y:160},{x:626,y:266},{x:718,y:266},{x:96,y:382},{x:178,y:382},{x:402,y:358},{x:642,y:364}],
+    traitPools: { fingerprint:["Glove weave print","Silver-polish mark","Archivist ink whorl"], torn_note:["Uses catalog #","Initials H.H.","Block-print serif"], shoeprint:["Squeaky dress sole","Padded loafer","Lugged patrol boot"] },
+    noteTemplates: { "Uses catalog #":["SWAP CASE","#1892-B","UNDER NEW","SPOTLIGHT"], "Initials H.H.":["H.H. LOCK","CODE OFF","AT 19:30","SHARP!"], "Block-print serif":["LIFT THE","GLASS DOME","DROP COINS","IN BENCH"] },
+    plantedDisproofBuilder: s => `“My shoes (${s.traits.shoeprint}) vanished from my locker yesterday! Guard logged me in slippers.”`,
+    suspects: [
+      { id:"alok", name:"Dr. Alok Bose", role:"Curator", portrait:{skin:"#d8a175",shirt:"#17234d",glasses:true,beard:true}, alibi:"Cataloguing lamps upstairs.", motive:"Board rejected a collector loan." },
+      { id:"diya", name:"Diya Kapoor", role:"Guide", portrait:{skin:"#e1ab82",shirt:"#9333ea",longHair:true}, alibi:"Counting VIP stubs by the rope.", motive:"Audio tablets may replace tours." },
+      { id:"farhan", name:"Farhan Ali", role:"Archivist", portrait:{skin:"#c4865a",shirt:"#1e824c",glasses:true}, alibi:"Scanning brochures behind glass.", motive:"Exhibit moved without signing." },
+      { id:"sneha", name:"Sneha Menon", role:"Lighting Tech", portrait:{skin:"#c98a5b",shirt:"#d7263d",hat:"beanie"}, alibi:"Swapped spotlight batteries.", motive:"Unpaid gala overtime." },
+      { id:"karan", name:"Karan Thakur", role:"Security Lead", portrait:{skin:"#b97b4c",shirt:"#3a5a8c",hat:"cap",beard:true}, alibi:"Checked dome key on its peg.", motive:"Night security outsourcing." }
+    ]
+  }
+];
+
+function fxCreateSession(caseDef) {
+  const targets = fxShuffle(caseDef.itemPool).slice(0, caseDef.itemsNeeded);
+  const slots = fxShuffle(caseDef.spawnSlots);
+  const placedTargets = targets.map((it, i) => ({ ...it, x: slots[i].x, y: slots[i].y, rot: Math.floor(Math.random() * 24 - 12), found: false }));
+  const placedDecoys = (caseDef.decoyPool || []).map((d, i) => ({ ...d, x: slots[caseDef.itemsNeeded + i].x, y: slots[caseDef.itemsNeeded + i].y, rot: Math.floor(Math.random() * 20 - 10) }));
+  const suspects = caseDef.suspects.slice(0, caseDef.suspectCount).map(s => ({ ...s, traits: {}, askedAlibi: false, askedMotive: false }));
+  const cIdx = Math.floor(Math.random() * suspects.length), culprit = suspects[cIdx];
+  const fgIdx = caseDef.twistType === "planted_clue" ? pick(suspects.map((_, i) => i).filter(i => i !== cIdx)) : -1;
+  const keys3 = ["fingerprint", "torn_note", "shoeprint"], pKey = caseDef.twistType === "planted_clue" ? "shoeprint" : null;
+  const cTraits = {}, pTrait = {};
+  keys3.forEach(k => { cTraits[k] = pick(caseDef.traitPools[k]); culprit.traits[k] = cTraits[k]; });
+  if (fgIdx >= 0) {
+    const fg = suspects[fgIdx];
+    pTrait[pKey] = pick(caseDef.traitPools[pKey].filter(t => t !== cTraits[pKey]));
+    fg.traits[pKey] = pTrait[pKey];
+    fg.traits.fingerprint = pick(caseDef.traitPools.fingerprint.filter(t => t !== cTraits.fingerprint));
+    fg.traits.torn_note = pick(caseDef.traitPools.torn_note.filter(t => t !== cTraits.torn_note));
+  }
+  suspects.forEach((s, idx) => {
+    if (idx === cIdx || idx === fgIdx) return;
+    const active = caseDef.twistType === "planted_clue" ? ["fingerprint", "torn_note"] : keys3;
+    const maxA = caseDef.twistType === "planted_clue" ? 1 : 2;
+    const mSet = new Set(fxShuffle(active).slice(0, Math.floor(Math.random() * (maxA + 1))));
+    keys3.forEach(k => {
+      if (mSet.has(k)) s.traits[k] = cTraits[k];
+      else {
+        const ex = (k === pKey && fgIdx >= 0) ? pTrait[k] : cTraits[k];
+        const opts = caseDef.traitPools[k].filter(t => t !== ex && t !== cTraits[k]);
+        s.traits[k] = opts.length ? pick(opts) : pick(caseDef.traitPools[k].filter(t => t !== ex));
+      }
+    });
+  });
+  const clues = keys3.map(k => {
+    const tr = (k === pKey && fgIdx >= 0) ? pTrait[k] : cTraits[k];
+    return { key: k, title: k === "fingerprint" ? "Fingerprint Lift" : k === "torn_note" ? "Torn Note" : "Shoe Print Cast", icon: k === "fingerprint" ? "🫆" : k === "torn_note" ? "📝" : "👟", trait: tr, patternIdx: Math.max(0, caseDef.traitPools[k].indexOf(tr)), isPlanted: k === pKey, disproved: false, solved: false };
+  });
+  return { caseDef, placedTargets, placedDecoys, foundCount: 0, timeLeft: caseDef.timeSec, timer: null, hintsLeft: 2, hintsUsed: 0, hintedId: null, wrongTaps: 0, wrongAcc: 0, zoomed: false, suspects, culpritId: culprit.id, fallGuyId: fgIdx >= 0 ? suspects[fgIdx].id : null, falseId: caseDef.twistType === "false_statement" ? culprit.id : null, clues, selId: null, done: false, torch: { x: 400, y: 240 }, res: null };
+}
+
+const fxSteps = i => `<div class="fx-steps">${["Brief","Search","Lab","Suspects","Accuse"].map((l,k)=>`<div class="fx-step ${k===i?"on":k<i?"done":""}">${k<i?"✓ ":""}${l}</div>`).join("")}</div>`;
+
+function fxMap() {
+  stopLoop(); fxStopTimer(); fxCloseModal();
+  const top = save.forensic?.unlockedCase || 1, cases = save.forensic?.cases || {};
+  const solved = FORENSIC_CASES.filter(c => cases[c.id]?.solved).length;
+  app.innerHTML = `<div class="fx-wrap">
+    <div class="fx-top">
+      <button class="fx-btn-p" onclick="menu()">← Jobs</button>
+      <span class="fx-badge fx-by">${solved}/5 Solved</span>
+      <button id="btnMute" class="icon-btn" onclick="toggleMute()" aria-label="Toggle sound">${save.muted?"🔇":"🔊"}</button>
+    </div>
+    <div class="fx-cork">
+      <div class="fx-cork-head"><h2>🔍 CASE BOARD</h2><span class="fx-badge fx-br">5 Files</span></div>
+      <svg id="fxStrSvg" class="fx-str-svg" aria-hidden="true"></svg>
+      <div class="fx-folders">${FORENSIC_CASES.map(c => {
+        const st = cases[c.id] || {}, open = c.id <= top;
+        const stars = [1,2,3].map(n => `<span style="color:${(st.stars||0)>=n?"#e29b04":"rgba(23,35,77,.24)"}">★</span>`).join("");
+        return `<button class="fx-folder ${open?"":"locked"}" data-cid="${c.id}" data-tab="CASE 0${c.id}">
+          <span class="fx-pin"></span>
+          <div class="row" style="width:100%"><span class="fx-badge ${st.solved?"fx-bg":open?"fx-by":"fx-bp"}">${st.solved?"SOLVED":open?c.twistLabel:"LOCKED"}</span><span>${open?(st.solved?"✅":"📂"):"🔒"}</span></div>
+          <div class="fx-ftitle">${c.title}</div>
+          <div class="fx-fmeta">${c.sceneName} • ${c.itemsNeeded} items • ${c.timeSec}s • ${c.suspectCount} suspects</div>
+          <div class="row" style="width:100%"><span style="font-size:1.05rem">${stars}</span><b style="font-family:monospace;font-size:.78rem;color:#17234d">${st.bestScore?st.bestScore+"p":open?"OPEN →":"Solve prev"}</b></div>
+        </button>`;
+      }).join("")}</div>
+    </div>
+  </div>`;
+  app.querySelectorAll(".fx-folder").forEach(b => b.onclick = () => {
+    const cid = Number(b.dataset.cid), c = FORENSIC_CASES.find(x => x.id === cid);
+    if (cid > top) { sfx.angry(); return; }
+    sfx.pop(); fx = fxCreateSession(c); fxBriefing();
+  });
+  requestAnimationFrame(() => {
+    const svg = $("fxStrSvg"); if (!svg) return;
+    const wr = svg.parentElement.getBoundingClientRect(), btns = [...app.querySelectorAll(".fx-folder")];
+    svg.setAttribute("viewBox", `0 0 ${wr.width} ${wr.height}`);
+    const pts = btns.map(b => { const p = b.querySelector(".fx-pin").getBoundingClientRect(); return { x: p.left - wr.left + p.width / 2, y: p.top - wr.top + p.height / 2 }; });
+    svg.innerHTML = pts.slice(0, -1).map((a, i) => { const b = pts[i + 1]; return `<path d="M${a.x} ${a.y} Q${(a.x+b.x)/2} ${(a.y+b.y)/2+16} ${b.x} ${b.y}" fill="none" stroke="#d7263d" stroke-width="2.6"/>`; }).join("");
+  });
+}
+
+function fxBriefing() {
+  fxStopTimer(); const c = fx.caseDef;
+  app.innerHTML = `<div class="fx-wrap">
+    <div class="fx-top"><button class="fx-btn-p" onclick="fxMap()">← Board</button><span class="fx-badge fx-by">${c.twistLabel}</span></div>
+    ${fxSteps(0)}
+    <div class="fx-paper">
+      <span class="fx-badge fx-br">CASE #0${c.id} • ${c.sceneName}</span>
+      <h2 style="font-family:Georgia,serif;color:#17234d;margin:6px 0 4px">${c.title}</h2>
+      <div class="fx-story">${c.story}</div>
+      <div class="row" style="justify-content:flex-start;gap:5px"><span class="fx-badge fx-bn">🔎 ${c.itemsNeeded} items</span><span class="fx-badge fx-bn">⏱ ${c.timeSec}s</span><span class="fx-badge fx-bn">🧪 3 clues</span><span class="fx-badge fx-bn">👥 ${c.suspectCount} suspects</span></div>
+      <div class="fx-mini-grid">${fx.suspects.map(s=>`<div class="fx-mini">${fxPortrait(s.portrait)}<b style="font-size:.68rem">${s.name}</b><br><small style="font-size:.6rem;color:#52596e">${s.role}</small></div>`).join("")}</div>
+      <button class="fx-btn-y" style="width:100%" onclick="sfx.pop();fxScene()">Start Search →</button>
+    </div>
+  </div>`;
+}
+
+function fxScene() {
+  fxStopTimer(); const c = fx.caseDef;
+  const tut = c.twistType==="tutorial" ? "Tutorial: Tap the objects listed below! Wrong taps cost −3s." : c.twistType==="decoys" ? "Watch out for similar decoy objects!" : c.twistType==="dark_torch" ? "Power out! Drag finger to aim your torch." : "";
+  const torch = c.twistType==="dark_torch" ? `<defs><radialGradient id="fxTH"><stop offset="0%" stop-color="black"/><stop offset="68%" stop-color="black"/><stop offset="100%" stop-color="white"/></radialGradient><mask id="fxDM"><rect width="800" height="480" fill="white"/><circle id="fxTC" cx="${fx.torch.x}" cy="${fx.torch.y}" r="118" fill="url(#fxTH)"/></mask></defs><rect width="800" height="480" fill="#070a18" opacity=".93" mask="url(#fxDM)" pointer-events="none"/>` : "";
+  app.innerHTML = `<div class="fx-wrap">
+    <div class="fx-top"><button class="fx-btn-p" onclick="fxStopTimer();fxMap()">← Board</button><span class="fx-badge fx-by">Case ${c.id}</span></div>
+    ${fxSteps(1)}
+    <div class="fx-scene-hud">
+      <div class="fx-timer" id="fxTimer">${fxFmt(fx.timeLeft)}</div>
+      <span class="fx-badge fx-bn" id="fxCount">0 / ${fx.placedTargets.length}</span>
+      <div style="display:flex;gap:5px">
+        <button class="fx-btn-p" style="padding:4px 9px;min-height:40px" onclick="fxToggleZoom()">🔍</button>
+        <button class="fx-btn-y" id="fxHintBtn" style="padding:4px 10px;min-height:40px" onclick="fxUseHint()">💡 <span id="fxHints">${fx.hintsLeft}</span></button>
+      </div>
+    </div>
+    ${tut?`<div class="fx-tut">${tut}</div>`:""}
+    <div class="fx-viewport ${fx.zoomed?"zoomed":""}" id="fxVP">
+      <div class="fx-stoast" id="fxSToast"></div>
+      <div class="fx-stage" id="fxStage">
+        <svg class="fx-svg" id="fxSvg" viewBox="0 0 800 480">
+          ${FX_SCENES[c.scene]}
+          ${fx.placedDecoys.map(d=>`<g class="fx-decoy" transform="translate(${d.x},${d.y}) rotate(${d.rot})" style="cursor:pointer">${FX_ITEMS[d.id]}<circle r="30" fill="transparent"/></g>`).join("")}
+          ${fx.placedTargets.map(it=>`<g class="fx-item ${fx.hintedId===it.id?"hinted":""}" data-it="${it.id}" transform="translate(${it.x},${it.y}) rotate(${it.rot})" style="display:${it.found?"none":"inline"}"><circle class="fx-ring" r="32" fill="none" stroke="#ffc43d" stroke-width="4" opacity="0"/>${FX_ITEMS[it.id]}<circle r="34" fill="transparent"/></g>`).join("")}
+          ${torch}
+        </svg>
+      </div>
+    </div>
+    <div class="fx-tray">
+      <div class="row-nowrap"><b style="font-size:.7rem;text-transform:uppercase">Items to find</b><b id="fxTrayP" style="font-size:.7rem">0 / ${fx.placedTargets.length}</b></div>
+      <div class="fx-tray-grid" id="fxTrayGrid"></div>
+    </div>
+  </div>`;
+  const svg = $("fxSvg");
+  const moveT = e => {
+    const r = svg.getBoundingClientRect();
+    fx.torch.x = Math.max(0, Math.min(800, ((e.clientX - r.left) / r.width) * 800));
+    fx.torch.y = Math.max(0, Math.min(480, ((e.clientY - r.top) / r.height) * 480));
+    const tc = $("fxTC"); if (tc) { tc.setAttribute("cx", fx.torch.x); tc.setAttribute("cy", fx.torch.y); }
+  };
+  svg.querySelectorAll(".fx-item").forEach(n => n.addEventListener("pointerdown", e => { e.stopPropagation(); fxCollect(n.dataset.it, n); }));
+  svg.querySelectorAll(".fx-decoy").forEach(n => n.addEventListener("pointerdown", e => { e.stopPropagation(); fxWrong(e, "Decoy! −3s"); }));
+  svg.onpointerdown = e => { if (c.twistType === "dark_torch") moveT(e); if (!e.target.closest(".fx-item") && !e.target.closest(".fx-decoy")) fxWrong(e, "Nothing there! −3s"); };
+  if (c.twistType === "dark_torch") svg.onpointermove = moveT;
+  fxRenderTray();
+  fx.timer = setInterval(() => {
+    if (!fx || fx.done || !$("fxTimer")) return fxStopTimer();
+    fx.timeLeft = Math.max(0, fx.timeLeft - 1);
+    const el = $("fxTimer"); el.textContent = fxFmt(fx.timeLeft); el.classList.toggle("danger", fx.timeLeft <= 20);
+    if (fx.timeLeft <= 0) fxTimeout();
+  }, 1000);
+}
+function fxToggleZoom() { sfx.pop(); fx.zoomed = !fx.zoomed; $("fxVP")?.classList.toggle("zoomed", fx.zoomed); }
+function fxUseHint() {
+  if (!fx || fx.hintsLeft <= 0 || fx.done) return;
+  const left = fx.placedTargets.filter(x => !x.found); if (!left.length) return;
+  sfx.buy(); fx.hintsLeft--; fx.hintsUsed++;
+  const t = pick(left); fx.hintedId = t.id;
+  $("fxHints").textContent = fx.hintsLeft;
+  if (fx.hintsLeft <= 0) $("fxHintBtn").disabled = true;
+  if (fx.caseDef.twistType === "dark_torch") { fx.torch = { x: t.x, y: t.y }; const tc = $("fxTC"); if (tc) { tc.setAttribute("cx", t.x); tc.setAttribute("cy", t.y); } }
+  app.querySelectorAll(".fx-item").forEach(n => n.classList.toggle("hinted", n.dataset.it === t.id));
+  const st = $("fxSToast"); st.textContent = `Hint: ${t.label}`; st.classList.add("show"); setTimeout(() => st.classList.remove("show"), 1300);
+}
+function fxRenderTray() {
+  const n = fx.placedTargets.length;
+  $("fxCount").textContent = `${fx.foundCount} / ${n}`;
+  $("fxTrayP").textContent = `${fx.foundCount} / ${n}`;
+  $("fxTrayGrid").innerHTML = fx.placedTargets.map(it => `<div class="fx-slot ${it.found?"found":""}" id="fxs-${it.id}">${fxIcon(it.id)}<span>${it.label}</span></div>`).join("");
+}
+function fxWrong(e, msg) {
+  if (fx.done) return; sfx.angry(); fx.wrongTaps++; fx.timeLeft = Math.max(0, fx.timeLeft - 3);
+  const el = $("fxTimer"); if (el) { el.textContent = fxFmt(fx.timeLeft); el.classList.toggle("danger", fx.timeLeft <= 20); }
+  const st = $("fxStage");
+  if (st && e && e.clientX) {
+    const r = st.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    const rip = document.createElement("div"); rip.className = "fx-rip"; rip.style.left = x + "px"; rip.style.top = y + "px"; st.appendChild(rip); setTimeout(() => rip.remove(), 560);
+    const pen = document.createElement("div"); pen.className = "fx-pen"; pen.textContent = "−3s"; pen.style.left = x + "px"; pen.style.top = y + "px"; st.appendChild(pen); setTimeout(() => pen.remove(), 720);
+  }
+  const t = $("fxSToast"); if (t) { t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1200); }
+  if (fx.timeLeft <= 0) fxTimeout();
+}
+function fxTimeout() {
+  fxStopTimer(); sfx.lose();
+  fxOpenModal(`<h3 style="margin:0;color:#d7263d">⏱ Time’s Up!</h3><p style="margin:4px 0">Found ${fx.foundCount}/${fx.placedTargets.length} items.</p><button class="fx-btn-y" onclick="fxCloseModal();fx=fxCreateSession(fx.caseDef);fxScene()">↻ Retry Case</button><button class="fx-btn-p" onclick="fxCloseModal();fxMap()">Case Map</button>`);
+}
+function fxCollect(id, node) {
+  const it = fx.placedTargets.find(x => x.id === id); if (!it || it.found || fx.done) return;
+  sfx.cash(); it.found = true; fx.foundCount++;
+  const sr = node.getBoundingClientRect(); node.style.display = "none";
+  const slot = $("fxs-" + id);
+  if (slot && !isReduced()) {
+    const er = slot.getBoundingClientRect(), fl = document.createElement("div"); fl.className = "fx-fly"; fl.innerHTML = fxIcon(id);
+    fl.style.left = `${sr.left + sr.width / 2 - 20}px`; fl.style.top = `${sr.top + sr.height / 2 - 20}px`; document.body.appendChild(fl);
+    if (fl.animate) fl.animate([{ transform: "translate(0,0) scale(1.2)" }, { transform: `translate(${er.left - sr.left}px,${er.top - sr.top}px) scale(.55)`, opacity: .2 }], { duration: 420 }).onfinish = () => fl.remove();
+    else fl.remove();
+  }
+  fxRenderTray();
+  if (fx.foundCount === fx.placedTargets.length) { fx.done = true; fxStopTimer(); setTimeout(fxLab, 580); }
+}
+
+function fxLab() {
+  const done = fx.clues.filter(c => c.solved).length;
+  app.innerHTML = `<div class="fx-wrap">
+    <div class="fx-top"><button class="fx-btn-p" onclick="fxMap()">← Board</button><span class="fx-badge fx-bn">${done}/3 Analyzed</span></div>
+    ${fxSteps(2)}
+    <h2 style="font-family:Georgia,serif;margin:4px 0">🧪 Forensic Lab</h2>
+    <p style="font-size:.82rem;margin:0 0 8px">Tap each sealed bag to complete its mini-task and reveal a culprit trait.</p>
+    <div class="fx-bags">${fx.clues.map(cl=>`<button class="fx-bag ${cl.solved?(cl.disproved?"planted":"done"):""}" data-k="${cl.key}">
+      <div class="fx-bag-in"><div style="font-size:1.8rem">${cl.icon}</div><b>${cl.title}</b>${cl.solved?`<div class="fx-trait-pill ${cl.disproved?"dis":""}">${cl.trait}</div>`:`<div style="font-size:.74rem;color:#52596e">Tap to analyze →</div>`}</div>
+      <span class="fx-badge ${cl.solved?(cl.disproved?"fx-br":"fx-bg"):"fx-bn"}">${cl.solved?(cl.disproved?"PLANTED":"Verified ✓"):"Sealed"}</span>
+    </button>`).join("")}</div>
+    <button class="fx-btn-y" style="width:100%" ${done<3?"disabled":""} onclick="sfx.pop();fxSuspects()">Question Suspects →</button>
+  </div>`;
+  app.querySelectorAll(".fx-bag").forEach(b => b.onclick = () => { sfx.pop(); fxOpenTask(fx.clues.find(x => x.key === b.dataset.k)); });
+}
+const fxFpSvg = v => `<svg viewBox="0 0 84 84"><rect x="4" y="4" width="76" height="76" rx="10" fill="#fff9ec" stroke="#c9a66b" stroke-width="2"/>${[
+  `<ellipse cx="42" cy="42" rx="22" ry="29" fill="none" stroke="#17234d" stroke-width="2.4"/><ellipse cx="42" cy="42" rx="13" ry="19" fill="none" stroke="#17234d" stroke-width="2.4"/><circle cx="42" cy="42" r="3" fill="#d7263d"/>`,
+  `<path d="M22 66 Q18 20 42 16 Q64 16 62 66 M30 66 Q28 30 43 28 Q56 28 55 66" fill="none" stroke="#17234d" stroke-width="2.5"/><circle cx="52" cy="24" r="3.2" fill="#d7263d"/>`,
+  `<path d="M16 58 Q42 18 68 58 M22 46 Q42 10 62 46" fill="none" stroke="#17234d" stroke-width="2.5"/><line x1="42" y1="28" x2="42" y2="56" stroke="#d7263d" stroke-width="3"/>`,
+  `<path d="M22 44 Q22 18 42 20 Q56 22 42 42 Q28 62 46 64 Q64 64 62 36" fill="none" stroke="#17234d" stroke-width="2.5"/><circle cx="52" cy="54" r="3" fill="#d7263d"/>`
+][v % 4]}</svg>`;
+const fxShSvg = v => `<svg viewBox="0 0 84 84"><rect x="4" y="4" width="76" height="76" rx="10" fill="#fff9ec" stroke="#c9a66b" stroke-width="2"/><path d="M42 10 C22 10 18 32 25 49 C29 58 24 72 42 74 C60 72 55 58 59 49 C66 32 62 10 42 10 Z" fill="#e8cfa2" stroke="#17234d" stroke-width="1.8"/>${[
+  `<path d="M28 24 L36 18 L44 24 L52 18 M28 38 L36 32 L44 38 L52 32" fill="none" stroke="#17234d" stroke-width="3"/><rect x="30" y="54" width="24" height="14" rx="5" fill="#17234d"/>`,
+  `<line x1="28" y1="24" x2="54" y2="24" stroke="#17234d" stroke-width="3"/><line x1="28" y1="38" x2="54" y2="38" stroke="#17234d" stroke-width="3"/><circle cx="30" cy="60" r="4" fill="#d7263d"/>`,
+  `<circle cx="34" cy="24" r="3.5" fill="#17234d"/><circle cx="50" cy="24" r="3.5" fill="#17234d"/><circle cx="42" cy="36" r="3.5" fill="#17234d"/><rect x="30" y="56" width="24" height="12" rx="6" fill="#17234d"/>`,
+  `<rect x="28" y="18" width="26" height="28" rx="4" fill="none" stroke="#17234d" stroke-width="2.5"/><rect x="30" y="54" width="22" height="14" rx="2" fill="#d7263d"/>`
+][v % 4]}</svg>`;
+
+function fxOpenTask(cl) {
+  if (cl.solved) { fxOpenModal(`<div class="row-nowrap"><h3 style="margin:0">${cl.icon} ${cl.title}</h3><button id="fxMClose" class="icon-btn" onclick="fxCloseModal()">✕</button></div><div class="fx-trait-pill ${cl.disproved?"dis":""}">${cl.trait}</div>`); return; }
+  if (cl.key === "fingerprint" || cl.key === "shoeprint") {
+    const fn = cl.key === "fingerprint" ? fxFpSvg : fxShSvg, ord = fxShuffle([0,1,2,3]);
+    fxOpenModal(`<div class="row-nowrap"><h3 style="margin:0">${cl.icon} Match Sample</h3><button id="fxMClose" class="icon-btn" onclick="fxCloseModal()">✕</button></div>
+      <div style="display:flex;justify-content:center;background:#17234d;padding:8px;border-radius:11px"><div style="width:88px">${fn(cl.patternIdx)}</div></div>
+      <div class="fx-opts">${ord.map((v,i)=>`<button class="fx-opt" data-v="${v}">${fn(v)}<span>Sample ${"ABCD"[i]}</span></button>`).join("")}</div>`);
+    $("fxModalSheet").querySelectorAll(".fx-opt").forEach(b => b.onclick = () => {
+      if (Number(b.dataset.v) === cl.patternIdx) { sfx.cash(); b.classList.add("ok"); cl.solved = true; setTimeout(() => { fxCloseModal(); fxLab(); }, 600); }
+      else { sfx.angry(); b.classList.add("bad"); setTimeout(() => b.classList.remove("bad"), 320); }
+    });
+    return;
+  }
+  let strips = fxShuffle((fx.caseDef.noteTemplates[cl.trait] || ["LINE 1","LINE 2","LINE 3","LINE 4"]).map((txt, idx) => ({ txt, idx }))), sel = null;
+  if (strips.every((s,i) => s.idx === i)) strips = [strips[1], strips[0], strips[3], strips[2]];
+  const draw = () => {
+    const ok = strips.every((s,i) => s.idx === i);
+    fxOpenModal(`<div class="row-nowrap"><h3 style="margin:0">📝 Rebuild Torn Note</h3><button id="fxMClose" class="icon-btn" onclick="fxCloseModal()">✕</button></div><p style="font-size:.78rem;margin:0">Tap two strips to swap them in order.</p><div class="fx-strips">${strips.map((s,p)=>`<button class="fx-strip ${sel===p?"sel":""} ${ok?"ok":""}" data-p="${p}"><span>"${s.txt}"</span><span>${ok?"✓":"↕"}</span></button>`).join("")}</div>`);
+    if (ok) { sfx.cash(); cl.solved = true; setTimeout(() => { fxCloseModal(); fxLab(); }, 700); return; }
+    $("fxModalSheet").querySelectorAll(".fx-strip").forEach(b => b.onclick = () => {
+      const p = Number(b.dataset.p); sfx.pop();
+      if (sel === null) sel = p; else if (sel === p) sel = null; else { [strips[sel], strips[p]] = [strips[p], strips[sel]]; sel = null; }
+      draw();
+    });
+  };
+  draw();
+}
+
+function fxSuspects() {
+  const act = fx.clues.filter(c => c.solved);
+  const note = fx.caseDef.twistType==="planted_clue" ? "Question everyone to expose the planted clue!" : fx.caseDef.twistType==="false_statement" ? "One suspect’s alibi contradicts the lab!" : "Tap a card to select, then press Accuse.";
+  app.innerHTML = `<div class="fx-wrap">
+    <div class="fx-top"><button class="fx-btn-p" onclick="fxLab()">← Lab</button><span class="fx-badge fx-by">Interrogation</span></div>
+    ${fxSteps(fx.selId ? 4 : 3)}
+    <div class="fx-legend"><b style="font-size:.74rem">VERIFIED LAB TRAITS</b><div class="row" style="justify-content:flex-start;gap:5px;margin-top:4px">${act.map(c=>`<span class="fx-badge ${c.disproved?"fx-br":"fx-by"}" style="${c.disproved?"text-decoration:line-through":""}">${c.icon} ${c.trait}</span>`).join("")}</div><div style="font-size:.74rem;font-weight:700;margin-top:5px;color:#52596e">${note}</div></div>
+    <div class="fx-suspects">${fx.suspects.map(s => {
+      const lie = fx.falseId === s.id, fg = fx.fallGuyId === s.id;
+      const alibi = lie ? fx.caseDef.falseAlibiBuilder(s) : `“${s.alibi}”`;
+      const motive = fg ? fx.caseDef.plantedDisproofBuilder(s) : `“${s.motive}”`;
+      return `<div class="fx-scard ${fx.selId===s.id?"sel":""}" data-sid="${s.id}">
+        <div class="fx-shead">${fxPortrait(s.portrait)}<div><b style="font-family:Georgia,serif;font-size:1.02rem;color:#17234d">${s.name}</b><br><small style="color:#52596e;font-weight:700">${s.role}</small></div></div>
+        <div class="fx-traits">${act.map(c=>`<span class="fx-tchip ${s.traits[c.key]===c.trait?(c.disproved?"dis":"match"):""}">${c.icon} ${s.traits[c.key]}</span>`).join("")}</div>
+        <div class="fx-qrow"><button class="fx-qbtn ${s.askedAlibi?"asked":""}" data-q="a" data-sid="${s.id}">Ask Alibi</button><button class="fx-qbtn ${s.askedMotive?"asked":""}" data-q="m" data-sid="${s.id}">Ask Motive</button></div>
+        ${s.askedAlibi?`<div class="fx-stmt ${lie?"lie":""}"><b>Alibi:</b> ${alibi} ${lie?'<span class="fx-badge fx-br">CONTRADICTION!</span>':""}</div>`:""}
+        ${s.askedMotive?`<div class="fx-stmt ${fg?"proof":""}"><b>Motive:</b> ${motive} ${fg?'<span class="fx-badge fx-bg">DISPROVES PLANTED CLUE!</span>':""}</div>`:""}
+      </div>`;
+    }).join("")}</div>
+    <button class="fx-btn-r" style="width:100%" ${fx.selId?"":"disabled"} onclick="fxConfirmAccuse()">⚖ Accuse Selected</button>
+  </div>`;
+  app.querySelectorAll(".fx-scard").forEach(card => card.onclick = e => { if (e.target.closest(".fx-qbtn")) return; sfx.pop(); fx.selId = card.dataset.sid; fxSuspects(); });
+  app.querySelectorAll(".fx-qbtn").forEach(b => b.onclick = e => {
+    e.stopPropagation(); sfx.pop(); const s = fx.suspects.find(x => x.id === b.dataset.sid);
+    if (b.dataset.q === "a") s.askedAlibi = true;
+    else { s.askedMotive = true; if (fx.fallGuyId === s.id) { const pl = fx.clues.find(c => c.isPlanted); if (pl) pl.disproved = true; } }
+    fxSuspects();
+  });
+}
+
+function fxConfirmAccuse() {
+  const s = fx.suspects.find(x => x.id === fx.selId); if (!s) return;
+  fxOpenModal(`<h3 style="margin:0;color:#17234d">⚖ Accuse ${s.name}?</h3><p style="font-size:.86rem;margin:4px 0">Stamp your verdict on this case?</p><button class="fx-btn-r" onclick="fxCloseModal();fxResolve('${s.id}')">Stamp Verdict!</button><button class="fx-btn-p" onclick="fxCloseModal()">Wait, Check Again</button>`);
+}
+function fxShowStamp(txt, ok) {
+  const bg = $("fxStampBg"), st = $("fxStamp");
+  st.textContent = txt; st.classList.toggle("ok", ok); bg.classList.add("show");
+  setTimeout(() => bg.classList.remove("show"), 950);
+}
+function fxResolve(id) {
+  if (id !== fx.culpritId) { fx.wrongAcc++; sfx.angry(); fxShowStamp("WRONG", false); return; }
+  sfx.win(); fxShowStamp("SOLVED", true);
+  const nh = fx.hintsUsed === 0, o30 = fx.timeLeft > 30, ft = fx.wrongAcc === 0;
+  const missed = [nh, o30, ft].filter(x => !x).length;
+  const stars = missed === 0 ? 3 : missed === 1 ? 2 : 1;
+  const pts = Math.max(0, Math.min(200, 80 + Math.round((fx.timeLeft / fx.caseDef.timeSec) * 60) + (nh ? 25 : fx.hintsUsed === 1 ? 10 : 0) + (ft ? 25 : 0) + Math.max(0, 10 - fx.wrongTaps * 2)));
+  save.forensic = save.forensic || { unlockedCase: 1, cases: {} };
+  const prev = save.forensic.cases[fx.caseDef.id] || { stars: 0, bestScore: 0 };
+  save.forensic.cases[fx.caseDef.id] = { solved: true, stars: Math.max(prev.stars, stars), bestScore: Math.max(prev.bestScore, pts) };
+  if (save.forensic.unlockedCase <= fx.caseDef.id && fx.caseDef.id < FORENSIC_CASES.length) save.forensic.unlockedCase = fx.caseDef.id + 1;
+  save.points += Math.max(20, pts - prev.bestScore);
+  save.best = Math.max(save.best || 0, pts);
+  persist();
+  fx.res = { stars, pts, nh, o30, ft };
+  setTimeout(fxResult, 980);
+}
+function fxResult() {
+  const r = fx.res, c = fx.caseDef, next = FORENSIC_CASES.find(x => x.id === c.id + 1);
+  app.innerHTML = `<div class="card">
+    <span class="fx-badge fx-bg">CASE #0${c.id} SOLVED</span>
+    <h1 style="margin-top:6px;font-size:1.7rem">${c.title}</h1>
+    <div class="stars-big">${[1,2,3].map(n=>`<span class="${n<=r.stars?"on":"off"}">★</span>`).join("")}</div>
+    <p style="font-size:1.3rem;font-weight:900;margin:2px 0">${r.pts} / 200 pts</p>
+    <div class="stats-grid">
+      <div class="stat-box"><span>No Hints</span><span>${r.nh?"✓":"✕"}</span></div>
+      <div class="stat-box"><span>&gt;30s Left</span><span>${r.o30?"✓":"✕"}</span></div>
+      <div class="stat-box"><span>1st Try</span><span>${r.ft?"✓":"✕"}</span></div>
+      <div class="stat-box"><span>Misses</span><span>${fx.wrongTaps}</span></div>
+    </div>
+    <p style="font-size:.86rem"><b>${fx.suspects.find(s=>s.id===fx.culpritId).name}.</b> ${c.whyHard}</p>
+    ${SUPABASE_URL && r.pts ? `<p class="row" style="justify-content:center"><input id="name" maxlength="20" placeholder="Nickname"> <button onclick="send(${r.pts},this)">Post score</button></p>` : ""}
+    <div class="row" style="justify-content:center;margin-top:8px">
+      ${next ? `<button class="go" onclick="fx=fxCreateSession(FORENSIC_CASES[${next.id-1}]);fxBriefing()">Next Case →</button>` : ""}
+      <button onclick="fx=fxCreateSession(fx.caseDef);fxBriefing()">↻ Replay</button>
+      <button onclick="fxMap()">Case Map</button>
+      <button onclick="menu()">All Jobs</button>
+    </div>
+  </div>`;
+}
+
+menu();
+</script>
+</body>
+</html>

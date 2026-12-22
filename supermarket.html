@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bazaar Rush</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;background:#cfe4f7;font-family:system-ui,-apple-system,sans-serif;color:#1f2937;touch-action:none;user-select:none}
+canvas{display:block}
+#hud{
+  position:fixed;top:10px;left:10px;right:10px;z-index:10;
+  background:rgba(15,118,110,.92);backdrop-filter:blur(8px);
+  color:#fff;padding:8px 12px;border-radius:16px;
+  border:2px solid rgba(255,214,102,.65);
+  box-shadow:0 6px 20px rgba(0,0,0,.25);
+  display:flex;flex-direction:column;gap:5px;pointer-events:none;
+}
+#hudRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:.86rem;flex-wrap:wrap}
+#hudRow .cash{color:#86efac}
+#hudRow .danger{color:#fde047}
+#prog{height:7px;background:rgba(255,255,255,.22);border-radius:999px;overflow:hidden}
+#progFill{height:100%;width:0%;background:linear-gradient(90deg,#ffb000,#4ade80);transition:width .2s}
+#msg{
+  position:fixed;top:74px;left:50%;transform:translateX(-50%);z-index:10;
+  background:rgba(17,24,39,.88);color:#fff;backdrop-filter:blur(6px);
+  padding:6px 14px;border-radius:999px;font-weight:700;font-size:.8rem;
+  border:1.5px solid rgba(255,176,0,.6);max-width:92vw;text-align:center;pointer-events:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.28);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#shop{
+  position:fixed;bottom:10px;left:8px;right:8px;z-index:12;
+  display:flex;gap:6px;justify-content:center;flex-wrap:wrap;
+}
+#shop button{
+  font:800 12.5px system-ui;min-height:44px;padding:7px 11px;border:2px solid #1f2937;
+  border-radius:12px;background:linear-gradient(180deg,#ffd15c,#ffb000);color:#1f2937;
+  box-shadow:0 3px 0 #1f2937;cursor:pointer;transition:transform .08s,opacity .15s;
+}
+#shop button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #1f2937}
+#shop button:disabled{opacity:.42;box-shadow:none;background:#cbd5e1;border-color:#64748b;cursor:default}
+#muteBtn{
+  position:fixed;top:14px;right:16px;z-index:15;pointer-events:auto;
+  min-width:44px;min-height:44px;border:0;border-radius:12px;
+  background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer;
+}
+#stick{
+  position:fixed;left:16px;bottom:118px;z-index:11;
+  width:112px;height:112px;border-radius:50%;
+  background:rgba(15,23,42,.34);backdrop-filter:blur(4px);
+  border:2px solid rgba(255,255,255,.55);touch-action:none;
+}
+#knob{
+  position:absolute;left:30px;top:30px;width:52px;height:52px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff,#fde68a);
+  border:2px solid #1f2937;box-shadow:0 3px 8px rgba(0,0,0,.35);
+}
+#dark{
+  position:fixed;inset:0;z-index:9;pointer-events:none;display:none;
+  background:radial-gradient(circle at 50% 45%,rgba(255,140,60,.06),rgba(10,14,26,.58));
+}
+#panel{
+  position:fixed;inset:0;z-index:30;
+  background:radial-gradient(circle at 50% 20%,rgba(15,118,110,.92),rgba(17,24,39,.94));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  padding:20px;text-align:center;color:#fff;
+}
+#panelCard{
+  width:100%;max-width:390px;background:#fff8eb;color:#1f2937;
+  border:4px solid #1f2937;border-radius:22px;padding:20px 18px;
+  box-shadow:0 16px 40px rgba(0,0,0,.45);
+  display:flex;flex-direction:column;gap:9px;
+}
+#panelCard h1{margin:0;color:#0f766e;font-size:1.85rem;letter-spacing:-.02em}
+#panelCard p{margin:0;font-size:.88rem;line-height:1.45;color:#374151;font-weight:600}
+#panelCard button{
+  font:800 15px system-ui;min-height:46px;padding:10px 14px;border:2.5px solid #1f2937;
+  border-radius:13px;background:linear-gradient(180deg,#ffd15c,#ffb000);color:#1f2937;
+  box-shadow:0 3px 0 #1f2937;cursor:pointer;
+}
+#panelCard button:disabled{opacity:.42;box-shadow:none;background:#cbd5e1;cursor:default}
+#panelCard .back-btn{background:#fff;color:#0f766e}
+#pops{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+.pop-tag{
+  position:fixed;font:900 15px system-ui;color:#15803d;
+  text-shadow:0 2px 0 #fff,0 -1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff;
+  transform:translate(-50%,-50%);animation:floatPop .9s ease-out forwards;
+}
+@keyframes floatPop{from{opacity:1;transform:translate(-50%,-30%) scale(1.1)}to{opacity:0;transform:translate(-50%,-150%) scale(.9)}}
+@media(min-width:780px){#stick{opacity:.55;bottom:78px}}
+</style>
+</head>
+<body>
+<div id="dark"></div>
+<div id="pops"></div>
+<div id="hud">
+  <div id="hudRow" style="padding-right:48px"></div>
+  <div id="prog"><div id="progFill"></div></div>
+</div>
+<button id="muteBtn" aria-label="Toggle sound">🔊</button>
+<div id="msg"></div>
+<div id="shop">
+  <button id="shoes">👟 Fast shoes ₹60</button>
+  <button id="cashier">🧑‍💼 Cashier ₹120</button>
+  <button id="helper">📦 Stock helper ₹100</button>
+  <button id="product">🍎 Add Fruit ₹80</button>
+</div>
+<div id="stick"><i id="knob"></i></div>
+<div id="panel"><div id="panelCard"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const P = [["Rice",0xe8d8a8],["Milk",0x60a5fa],["Bread",0xc98a4b],["Fruit",0xef4444],["Snacks",0xa855f7]];
+const PRICE = [15,12,14,18,20];
+const GOAL = [0,90,150,210,270,330];
+let top_ = 1; try { top_ = +localStorage.getItem("bazaar") || 1; } catch(e) {}
+let muted = false; try { muted = localStorage.getItem("bazaar_mute") === "1"; } catch(e) {}
+$("muteBtn").textContent = muted ? "🔇" : "🔊";
+
+/* --- Subtle Web Audio SFX --- */
+let actx = null;
+function beep(f, d = .07, type = "triangle", v = .05, dl = 0) {
+  if (muted) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), gn = actx.createGain(), t = actx.currentTime + dl;
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(gn); gn.connect(actx.destination); o.start(t); o.stop(t + d + .02);
+  } catch(e) {}
+}
+const sfx = {
+  pick:  () => beep(320, .07, "sine", .05),
+  stock: () => { beep(440, .06); beep(660, .09, "triangle", .05, .04); },
+  cash:  () => { beep(880, .07); beep(1174, .11, "sine", .06, .05); },
+  buy:   () => { beep(523, .08); beep(784, .12, "triangle", .06, .06); },
+  cut:   () => { beep(180, .25, "sawtooth", .06); beep(110, .3, "triangle", .05, .1); },
+  win:   () => { beep(523, .12); beep(659, .12, "triangle", .06, .09); beep(784, .26, "triangle", .07, .18); }
+};
+$("muteBtn").onclick = () => {
+  muted = !muted; $("muteBtn").textContent = muted ? "🔇" : "🔊";
+  try { localStorage.setItem("bazaar_mute", muted ? "1" : "0"); } catch(e) {}
+};
+
+/* --- Procedural Canvas Textures (Zero External Assets!) --- */
+function makeTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  drawFn(c.getContext("2d"), w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (repeatX > 1 || repeatY > 1) {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repeatX, repeatY);
+  }
+  return t;
+}
+
+const floorTex = makeTex(256, 256, (q, w, h) => {
+  const s = w / 2;
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
+    q.fillStyle = (x + y) % 2 ? "#e8d2ad" : "#f9efd9";
+    q.fillRect(x * s, y * s, s, s);
+    // subtle terrazzo stone speckles
+    for (let i = 0; i < 40; i++) {
+      q.fillStyle = i % 2 ? "rgba(160,120,75,.09)" : "rgba(255,255,255,.35)";
+      q.fillRect(x * s + Math.random() * s, y * s + Math.random() * s, 3, 3);
+    }
+    q.strokeStyle = "rgba(120,90,55,.22)"; q.lineWidth = 4;
+    q.strokeRect(x * s, y * s, s, s);
+  }
+}, 6, 5);
+
+const wallTex = makeTex(256, 256, (q, w, h) => {
+  q.fillStyle = "#faf3e3"; q.fillRect(0, 0, w, h);
+  // ceramic subway tile lower half
+  q.fillStyle = "#0f766e"; q.fillRect(0, h * 0.56, w, h * 0.44);
+  q.strokeStyle = "rgba(255,255,255,.12)"; q.lineWidth = 2;
+  for (let y = h * 0.56; y < h; y += 22) {
+    q.beginPath(); q.moveTo(0, y); q.lineTo(w, y); q.stroke();
+    const off = ((y / 22) | 0) % 2 ? 22 : 0;
+    for (let x = off; x < w; x += 44) { q.beginPath(); q.moveTo(x, y); q.lineTo(x, y + 22); q.stroke(); }
+  }
+  q.fillStyle = "#ffb000"; q.fillRect(0, h * 0.54, w, 10);
+}, 4, 1);
+
+const roadTex = makeTex(256, 128, (q, w, h) => {
+  q.fillStyle = "#475569"; q.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) {
+    q.fillStyle = i % 2 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.09)";
+    q.fillRect(Math.random() * w, Math.random() * h, 4, 4);
+  }
+  q.fillStyle = "#fde047";
+  for (let x = 8; x < w; x += 64) q.fillRect(x, h / 2 - 4, 34, 8);
+}, 4, 1);
+
+const woodTex = makeTex(128, 128, (q, w, h) => {
+  q.fillStyle = "#a86b3a"; q.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 16) {
+    q.fillStyle = y % 32 ? "rgba(70,35,15,.14)" : "rgba(255,215,170,.08)";
+    q.fillRect(0, y, w, 6);
+  }
+});
+
+function crateTex(label, hex) {
+  return makeTex(128, 128, (q, w, h) => {
+    q.fillStyle = "#cf9b5a"; q.fillRect(0, 0, w, h);
+    q.strokeStyle = "#8c5c28"; q.lineWidth = 6; q.strokeRect(3, 3, w - 6, h - 6);
+    // packing tape
+    q.fillStyle = "rgba(255,235,190,.55)"; q.fillRect(0, h * 0.42, w, 16);
+    // colour label sticker
+    q.fillStyle = "#" + hex.toString(16).padStart(6, "0");
+    q.fillRect(18, 22, w - 36, 42);
+    q.fillStyle = "#fff"; q.font = "900 24px system-ui"; q.textAlign = "center"; q.textBaseline = "middle";
+    q.fillText(label.toUpperCase(), w / 2, 43);
+    // barcode
+    q.fillStyle = "#1f2937";
+    for (let bx = 26; bx < 102; bx += 5) q.fillRect(bx, 80, (bx % 2 ? 3 : 1.5), 22);
+  });
+}
+
+function awningTex() {
+  return makeTex(128, 64, (q, w, h) => {
+    for (let x = 0; x < w; x += 32) {
+      q.fillStyle = (x / 32) % 2 ? "#fff5e1" : "#c82d35";
+      q.fillRect(x, 0, 32, h);
+    }
+  }, 6, 1);
+}
+
+/* --- Three.js Scene & Realistic Lighting --- */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcfe4f7);
+scene.fog = new THREE.Fog(0xdbeafe, 24, 52);
+
+const cam = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 100);
+const gl = new THREE.WebGLRenderer({ antialias: true });
+gl.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+gl.shadowMap.enabled = true;
+gl.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(gl.domElement);
+onresize = () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); gl.setSize(innerWidth, innerHeight); };
+onresize();
+
+const hemi = new THREE.HemisphereLight(0xfffaf0, 0x7c5a3c, 0.72);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff1d6, 0.88);
+sun.position.set(10, 18, 12);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -16; sun.shadow.camera.right = 16;
+sun.shadow.camera.top = 16; sun.shadow.camera.bottom = -16;
+scene.add(sun);
+
+const ceilingLights = [];
+const lampMeshes = [];
+[-6, 0, 6].forEach(lx => {
+  const fixture = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.12, 0.55),
+    new THREE.MeshStandardMaterial({ color: 0xfff8dc, emissive: 0xffe49e, emissiveIntensity: 0.9, roughness: 0.3 })
+  );
+  fixture.position.set(lx, 4.9, -2.5);
+  scene.add(fixture); lampMeshes.push(fixture);
+  const pl = new THREE.PointLight(0xfff0cc, 0.45, 18);
+  pl.position.set(lx, 4.2, -1.5);
+  scene.add(pl); ceilingLights.push(pl);
+});
+const emergLight = new THREE.PointLight(0xff5a36, 0, 20);
+emergLight.position.set(0, 3.6, -2);
+scene.add(emergLight);
+
+function std(color, rough = 0.7, metal = 0.05, map = null) {
+  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal, map });
+}
+function box(w, h, d, color, x, y, z, parent = scene, opts = {}) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std(color, opts.r ?? 0.7, opts.m ?? 0.04, opts.map || null));
+  m.position.set(x, y, z);
+  m.castShadow = opts.cs ?? true;
+  m.receiveShadow = opts.rs ?? true;
+  parent.add(m); return m;
+}
+function sign(text, x, y, z, bg = "#1f2937", fg = "#ffffff", scaleX = 2.4) {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 64;
+  const q = c.getContext("2d");
+  q.fillStyle = bg; q.fillRect(0, 0, 256, 64);
+  q.strokeStyle = "#ffb000"; q.lineWidth = 6; q.strokeRect(3, 3, 250, 58);
+  q.fillStyle = fg; q.font = "900 32px system-ui"; q.textAlign = "center"; q.textBaseline = "middle";
+  q.fillText(text, 128, 33);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
+  s.scale.set(scaleX, 0.58, 1); s.position.set(x, y, z); scene.add(s);
+}
+
+/* --- Articulated Characters (Swinging Arms, Legs, Hair & Basket!) --- */
+function person(shirtColor, opts = {}) {
+  const g = new THREE.Group();
+  const skin = opts.skin || 0xe8b288;
+  const hair = opts.hair || 0x2f1d14;
+  // Soft shadow disc
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(0.48, 14), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 }));
+  sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02; g.add(sh);
+  // Legs + shoes
+  const legL = box(0.24, 0.5, 0.26, 0x334155, -0.18, 0.28, 0, g);
+  const legR = box(0.24, 0.5, 0.26, 0x334155, 0.18, 0.28, 0, g);
+  box(0.26, 0.12, 0.34, 0x1e293b, 0, -0.22, 0.04, legL);
+  box(0.26, 0.12, 0.34, 0x1e293b, 0, -0.22, 0.04, legR);
+  // Torso & apron
+  const body = box(0.76, 0.88, 0.46, shirtColor, 0, 0.92, 0, g, { r: 0.65 });
+  if (opts.apron) box(0.68, 0.68, 0.50, opts.apron, 0, 0.84, 0.01, g);
+  // Arms
+  const armL = box(0.2, 0.62, 0.2, skin, -0.49, 0.94, 0, g);
+  const armR = box(0.2, 0.62, 0.2, skin, 0.49, 0.94, 0, g);
+  box(0.23, 0.26, 0.23, shirtColor, 0, 0.2, 0, armL);
+  box(0.23, 0.26, 0.23, shirtColor, 0, 0.2, 0, armR);
+  // Head, eyes & hair
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 12), std(skin, 0.6));
+  head.position.y = 1.66; head.castShadow = true; g.add(head);
+  const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.335, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), std(hair, 0.85));
+  hairMesh.position.y = 1.71; hairMesh.castShadow = true; g.add(hairMesh);
+  box(0.06, 0.07, 0.04, 0x1f2937, -0.11, 1.68, 0.29, g, { cs: false });
+  box(0.06, 0.07, 0.04, 0x1f2937, 0.11, 1.68, 0.29, g, { cs: false });
+  if (opts.cap) {
+    box(0.56, 0.16, 0.58, opts.cap, 0, 1.94, 0.02, g);
+    box(0.52, 0.06, 0.24, opts.cap, 0, 1.88, 0.34, g);
+  }
+  // Shopping basket (shown for shoppers after picking product!)
+  const basket = box(0.46, 0.28, 0.36, 0xdc2626, 0.38, 0.78, 0.42, g);
+  basket.visible = false;
+  g.userData = { legL, legR, armL, armR, basket, phase: 0 };
+  scene.add(g); return g;
+}
+
+function animatePerson(m, moving, dt, holdingBox = false) {
+  const u = m.userData; if (!u) return;
+  if (moving) {
+    u.phase += dt * 11;
+    const s = Math.sin(u.phase) * 0.45;
+    u.legL.rotation.x = s; u.legR.rotation.x = -s;
+    u.armL.rotation.x = holdingBox ? -1.1 : -s * 0.7;
+    u.armR.rotation.x = holdingBox ? -1.1 : s * 0.7;
+  } else {
+    u.legL.rotation.x *= 0.8; u.legR.rotation.x *= 0.8;
+    u.armL.rotation.x = holdingBox ? -1.1 : u.armL.rotation.x * 0.8;
+    u.armR.rotation.x = holdingBox ? -1.1 : u.armR.rotation.x * 0.8;
+  }
+}
+
+/* --- Build Realistic Store Interior & Exterior --- */
+// Outside street & curb
+const street = new THREE.Mesh(new THREE.PlaneGeometry(54, 14), std(0xffffff, 0.9, 0, roadTex));
+street.rotation.x = -Math.PI / 2; street.position.set(0, -0.09, 15.5); street.receiveShadow = true; scene.add(street);
+box(54, 0.14, 4.5, 0xd6d3d1, 0, -0.03, 10.6, scene, { cs: false });
+
+// Main ceramic terrazzo floor
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 21), std(0xffffff, 0.45, 0.08, floorTex));
+floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -1); floor.receiveShadow = true; scene.add(floor);
+
+// Walls with tiled lower wainscoting + wood baseboard
+box(24.4, 3.6, 0.35, 0xffffff, 0, 1.8, -11.5, scene, { map: wallTex, r: 0.75 });
+box(24.4, 0.25, 0.42, 0x7c4a24, 0, 0.12, -11.45);
+box(0.35, 1.4, 21.2, 0x0f766e, -12.1, 0.7, -1);
+box(0.35, 1.4, 21.2, 0x0f766e, 12.1, 0.7, -1);
+// Window panels on back wall
+box(3.2, 1.9, 0.12, 0xbae6fd, -9.2, 2.2, -11.25, scene, { r: 0.15, m: 0.35, cs: false });
+box(3.2, 1.9, 0.12, 0xbae6fd, 9.2, 2.2, -11.25, scene, { r: 0.15, m: 0.35, cs: false });
+// Roof fascia signboard
+box(8.8, 1.15, 0.4, 0x0f766e, 0, 4.2, -11.4);
+sign("BAZAAR RUSH", 0, 4.2, -11.1, "#0f766e", "#ffe08a", 6.2);
+// Festive striped awning strip above back wall
+const aw = new THREE.Mesh(new THREE.BoxGeometry(24.2, 0.22, 1.4), std(0xffffff, 0.7, 0, awningTex()));
+aw.position.set(0, 3.65, -10.8); aw.rotation.x = 0.28; aw.castShadow = true; scene.add(aw);
+
+// Daily chalkboard rates on right wall
+box(0.18, 3.6, 5.2, 0x1e293b, 11.88, 2.4, 4.2);
+P.forEach(([n], i) => sign(n + " ₹" + PRICE[i], 10.6, 3.55 - i * 0.62, 4.2, "#1f2937", "#fde047", 2.2));
+
+// Realistic Shelves + Branded Supply Crates
+const crateMats = P.map(([n, col]) => crateTex(n, col));
+const shelves = P.map(([name, color], i) => {
+  const x = -8 + i * 4;
+  // Back supply crate pallet (realistic corrugated kraft + label!)
+  box(1.9, 0.12, 1.5, 0x9c6230, x, 0.06, -9);
+  const supply = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.95, 1.15), std(0xffffff, 0.8, 0, crateMats[i]));
+  supply.position.set(x, 0.6, -9); supply.castShadow = true; supply.receiveShadow = true; scene.add(supply);
+  sign("Buy " + name, x, 1.95, -9, "#0f766e", "#ffe08a", 2.2);
+
+  // Metal Gondola Rack
+  box(2.7, 2.45, 0.16, 0xe2e8f0, x, 1.22, -2.55, scene, { r: 0.45, m: 0.25 });
+  box(2.7, 0.14, 1.2, 0x64748b, x, 0.07, -2.0, scene, { m: 0.35 });
+  [-1.3, 1.3].forEach(ox => box(0.12, 2.5, 0.12, 0x475569, x + ox, 1.25, -2.45, scene, { m: 0.4 }));
+  [0.28, 1.18].forEach(y => {
+    box(2.68, 0.1, 1.05, 0xf1f5f9, x, y, -2.02, scene, { r: 0.4, m: 0.2 });
+    // Yellow price rail
+    box(2.68, 0.18, 0.06, 0xffd100, x, y - 0.02, -1.49, scene, { r: 0.4 });
+  });
+  sign(name + " ₹" + PRICE[i], x, 2.82, -2.0, "#1f2937", "#ffe08a", 2.5);
+
+  const lock = box(2.76, 2.15, 0.24, 0x64748b, x, 1.2, -1.4, scene, { r: 0.6 });
+  // Distinct realistic 3D product meshes (Rice sack, Milk carton, Bread loaf, Fruit cluster, Snack tin!)
+  const items = [...Array(8)].map((_, k) => {
+    const grp = new THREE.Group();
+    grp.position.set(x - 0.9 + (k % 4) * 0.6, k < 4 ? 0.63 : 1.53, -1.9);
+    if (i === 0) { // Rice sack
+      const sack = box(0.46, 0.56, 0.36, 0xefe1be, 0, 0, 0, grp, { r: 0.92 });
+      box(0.48, 0.14, 0.38, 0xd97706, 0, 0.04, 0, grp);
+    } else if (i === 1) { // Milk gable carton
+      box(0.36, 0.56, 0.36, 0xf8fafc, 0, 0, 0, grp, { r: 0.35 });
+      box(0.38, 0.2, 0.38, 0x3b82f6, 0, -0.04, 0, grp, { r: 0.35 });
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 8), std(0x1d4ed8, 0.4));
+      top.position.set(0, 0.32, 0); grp.add(top);
+    } else if (i === 2) { // Bakery bread loaf
+      const loaf = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.32, 0.38), std(0xc98a4b, 0.85));
+      loaf.castShadow = true; grp.add(loaf);
+      const crust = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.48, 10, 1, false, 0, Math.PI), std(0xa16207, 0.8));
+      crust.rotation.z = Math.PI / 2; crust.position.y = 0.14; grp.add(crust);
+      box(0.14, 0.34, 0.4, 0xdc2626, 0, 0, 0, grp);
+    } else if (i === 3) { // Fruit apple/orange trio
+      [[-0.12, -0.06, 0xef4444], [0.12, -0.06, 0xf97316], [0, 0.1, 0x22c55e]].forEach(([fx, fy, fc]) => {
+        const fr = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), std(fc, 0.35));
+        fr.position.set(fx, fy, 0); fr.castShadow = true; grp.add(fr);
+      });
+    } else { // Snack foil cylinder tin
+      const can = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.56, 12), std(color, 0.3, 0.3));
+      can.castShadow = true; grp.add(can);
+      const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 12), std(0xfde047, 0.25, 0.4));
+      lid.position.y = 0.29; grp.add(lid);
+    }
+    scene.add(grp); return grp;
+  });
+  return { x, items, lock, stock: 0 };
+});
+
+// Realistic Billing Counter, Conveyor Belt, Scanner & POS Monitor
+box(3.8, 1.0, 1.4, 0x0f766e, 6, 0.5, 6);
+box(4.0, 0.14, 1.6, 0xffffff, 6, 1.05, 6, scene, { map: woodTex, r: 0.45 });
+// Black rubber belt + red laser scanner line
+box(1.9, 0.07, 0.82, 0x1e293b, 5.15, 1.15, 6, scene, { r: 0.85 });
+const scannerLaser = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 0.65), new THREE.MeshBasicMaterial({ color: 0xff2d55 }));
+scannerLaser.position.set(5.9, 1.2, 6); scene.add(scannerLaser);
+// POS Terminal + glowing screen + cash drawer
+box(0.8, 0.38, 0.72, 0x1f2937, 7.1, 1.3, 6, scene, { r: 0.4, m: 0.3 });
+const posScreen = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.46, 0.08), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 0.65 }));
+posScreen.position.set(7.1, 1.72, 5.82); posScreen.rotation.x = -0.25; scene.add(posScreen);
+sign("BILLING", 6, 2.55, 6, "#0f766e", "#ffe08a", 2.3);
+
+// Entrance Arch, Awning, Welcome Mat & Layered Planters
+[-10.6, -7.4].forEach(px => box(0.46, 3.3, 0.46, 0x0f766e, px, 1.65, 8.5));
+box(4.0, 0.7, 0.6, 0xffb000, -9, 3.4, 8.5);
+sign("WELCOME", -9, 3.42, 8.92, "#0f766e", "#ffe08a", 3.1);
+box(3.0, 0.05, 1.7, 0xc2410c, -9, 0.03, 8.5, scene, { r: 0.95 });
+[-10.2, -7.8].forEach(px => {
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.28, 0.56, 10), std(0xb45309, 0.75));
+  pot.position.set(px, 0.28, 7.6); pot.castShadow = true; scene.add(pot);
+  const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48), std(0x16a34a, 0.8));
+  bush.position.set(px, 0.86, 7.6); bush.castShadow = true; scene.add(bush);
+});
+
+/* --- Characters --- */
+const stocker = person(0xdb2777, { apron: 0xfce7f3, cap: 0x9d174d });
+const me = person(0x0f766e, { apron: 0xfff5e1, cap: 0x0f766e });
+const helper = person(0xffb000, { apron: 0x1f2937, cap: 0xd97706 });
+helper.position.set(6, 0, 7.2);
+
+// Glowing objective arrow + floor ring marker!
+const marker = new THREE.Group();
+const cone = new THREE.Mesh(new THREE.ConeGeometry(0.48, 1.0, 4), new THREE.MeshBasicMaterial({ color: 0xff2d55 }));
+cone.rotation.x = Math.PI; cone.position.y = 4.0; marker.add(cone);
+const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.92, 24), new THREE.MeshBasicMaterial({ color: 0xff2d55, side: THREE.DoubleSide, transparent: true, opacity: 0.75 }));
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.05; marker.add(ring);
+scene.add(marker);
+
+// Carried corrugated crate held in front of player's arms
+const carried = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.62, 0.64), std(0xffffff, 0.8, 0, crateMats[0]));
+carried.position.set(0, 1.12, 0.58); carried.castShadow = true; me.add(carried);
+
+/* --- Gameplay State & Controls --- */
+let g = null; const keys = {};
+onkeydown = e => {
+  keys[e.key.toLowerCase()] = 1;
+  if (e.key.startsWith("Arrow") && g && !g.over) e.preventDefault();
+};
+onkeyup = e => delete keys[e.key.toLowerCase()];
+let yaw = 0, stick = null;
+
+$("stick").onpointerdown = e => {
+  const r = $("stick").getBoundingClientRect();
+  stick = { id: e.pointerId, x: r.left + r.width / 2, y: r.top + r.height / 2, dx: 0, dy: 0 };
+  if ($("stick").setPointerCapture) try { $("stick").setPointerCapture(e.pointerId); } catch(_) {}
+};
+onpointermove = e => {
+  if (stick && e.pointerId === stick.id) {
+    let dx = e.clientX - stick.x, dy = e.clientY - stick.y;
+    const k = Math.min(1, 38 / (Math.hypot(dx, dy) || 1));
+    stick.dx = dx * k; stick.dy = dy * k;
+    $("knob").style.transform = `translate(${stick.dx}px,${stick.dy}px)`;
+  }
+};
+onpointerup = onpointercancel = e => {
+  if (stick && e.pointerId === stick.id) { stick = null; $("knob").style.transform = ""; }
+};
+
+const say = t => { if ($("msg").textContent !== t) $("msg").textContent = t; };
+const near = (x, z, r = 1.9) => Math.hypot(me.position.x - x, me.position.z - z) < r;
+
+function spawnPop(text, wx, wy, wz) {
+  const v = new THREE.Vector3(wx, wy, wz).project(cam);
+  const el = document.createElement("div"); el.className = "pop-tag"; el.textContent = text;
+  el.style.left = `${(v.x * 0.5 + 0.5) * innerWidth}px`;
+  el.style.top = `${(-v.y * 0.5 + 0.5) * innerHeight}px`;
+  $("pops").appendChild(el);
+  setTimeout(() => el.remove(), 920);
+}
+
+function grab() {
+  if (!g || g.over) return;
+  if (g.held < 0) {
+    const i = shelves.findIndex((s, k) => k < g.open && near(s.x, -9));
+    if (i < 0) return;
+    g.money -= Math.min(20, g.money); g.held = i;
+    carried.material.map = crateMats[i]; carried.material.needsUpdate = true;
+    sfx.pick(); say("Carry " + P[i][0] + " to its shelf rack!");
+  } else {
+    const s = shelves[g.held];
+    if (!near(s.x, -1) || s.stock > 4) return;
+    s.stock += 4; sfx.stock(); say(P[g.held][0] + " stocked!"); g.held = -1;
+  }
+}
+
+function menu(title = "Bazaar Rush", sub = "Walk with the stick, WASD or arrow keys. Follow the glowing arrow to buy crates, restock racks, and bill customers!") {
+  $("panel").style.display = "flex";
+  $("panelCard").innerHTML = `<h1>🏪 ${title}</h1><p>${sub}</p>
+    ${[1,2,3,4,5].map(n => `<button ${n > top_ ? "disabled" : ""} onclick="start(${n})">${n > top_ ? "🔒 " : ""}Level ${n}: Earn ₹${GOAL[n]}${n > 2 ? " • Power Cut" : ""}</button>`).join("")}
+    <button class="back-btn" onclick="location.href='index.html'">← Back to Aaj Kya Banoge?</button>`;
+}
+
+function start(lv) {
+  if (g) g.people.forEach(c => scene.remove(c.m));
+  g = { lv, open: 3, stocker: false, job: 0, time: 120, money: 100, sales: 0, held: -1, speed: 5.2, hired: false, people: [], next: 1.0, bill: 0, cut: false, dark: 0 };
+  shelves.forEach(s => s.stock = 0);
+  me.position.set(0, 0, 4); yaw = 0;
+  $("panel").style.display = "none";
+  say("Walk to a crate on the back wall to buy stock!");
+  ["shoes","cashier","helper","product"].forEach(id => $(id).disabled = false);
+  $("product").textContent = "🍎 Add Fruit ₹80";
+  stocker.position.set(-4, 0, 1);
+}
+
+$("helper").onclick = () => { if (g && g.money >= 100) { g.money -= 100; g.stocker = true; $("helper").disabled = true; sfx.buy(); say("Stock helper hired! Refills cost ₹20."); } else say("Need ₹100 for Stock helper."); };
+$("product").onclick = () => {
+  if (!g || g.open >= 5) return;
+  const cost = g.open === 3 ? 80 : 100;
+  if (g.money < cost) return say("Need ₹" + cost + ".");
+  g.money -= cost; sfx.buy(); say(P[g.open][0] + " unlocked & ready to stock!"); g.open++;
+  $("product").textContent = g.open < 5 ? "🍿 Add Snacks ₹100" : "✅ All products"; $("product").disabled = g.open >= 5;
+};
+$("shoes").onclick = () => { if (g && g.money >= 60) { g.money -= 60; g.speed = 8.4; $("shoes").disabled = true; sfx.buy(); say("Fast shoes equipped!"); } else say("Need ₹60 for Fast shoes."); };
+$("cashier").onclick = () => { if (g && g.money >= 120) { g.money -= 120; g.hired = true; $("cashier").disabled = true; sfx.buy(); say("Cashier hired! Auto-billing enabled."); } else say("Need ₹120 for Cashier."); };
+
+function walk(m, x, z, step, dt) {
+  const dx = x - m.position.x, dz = z - m.position.z, d = Math.hypot(dx, dz);
+  if (d <= step) { m.position.set(x, 0, z); animatePerson(m, false, dt); return true; }
+  m.position.x += dx / d * step; m.position.z += dz / d * step;
+  m.rotation.y = Math.atan2(dx, dz);
+  animatePerson(m, true, dt);
+  return false;
+}
+
+function update(dt) {
+  g.time -= dt;
+  let x = (keys.d || keys.arrowright || 0) - (keys.a || keys.arrowleft || 0);
+  let z = (keys.s || keys.arrowdown || 0) - (keys.w || keys.arrowup || 0);
+  if (stick && Math.hypot(stick.dx, stick.dy) > 6) { x = stick.dx; z = stick.dy; }
+  const d = Math.hypot(x, z);
+  if (d) {
+    const step = g.speed * dt / d, p = me.position;
+    const vx = (x * Math.cos(yaw) + z * Math.sin(yaw)) * step;
+    const vz = (z * Math.cos(yaw) - x * Math.sin(yaw)) * step;
+    const nx = Math.max(-11, Math.min(11, p.x + vx));
+    const nz = Math.max(-10.2, Math.min(9, p.z + vz));
+    const hit = (a, b) => shelves.some(s => Math.abs(a - s.x) < 1.55 && Math.abs(b + 2.05) < 0.9);
+    if (!hit(nx, p.z)) p.x = nx;
+    if (!hit(p.x, nz)) p.z = nz;
+    me.rotation.y = Math.atan2(vx, vz);
+    animatePerson(me, true, dt, g.held >= 0);
+  } else animatePerson(me, false, dt, g.held >= 0);
+
+  if (g.held < 0 ? shelves.some((s, k) => k < g.open && near(s.x, -9)) : (near(shelves[g.held].x, -1) && shelves[g.held].stock <= 4)) grab();
+
+  // Power cut twist (REAL 3D ceiling light dim + emergency glow!)
+  if (g.lv > 2 && !g.cut && g.time < 60) {
+    g.cut = true; g.dark = 7; shelves[1].stock = 0; sfx.cut();
+    say("⚡ Power cut! Backup lights on — milk spoiled!");
+  }
+  if (g.dark > 0) g.dark -= dt;
+  const dim = g.dark > 0;
+  hemi.intensity = dim ? 0.22 : 0.72;
+  sun.intensity = dim ? 0.14 : 0.88;
+  ceilingLights.forEach(l => l.intensity = dim ? 0.05 : 0.45);
+  lampMeshes.forEach(m => m.material.emissiveIntensity = dim ? 0.05 : 0.9);
+  emergLight.intensity = dim ? 1.15 : 0;
+
+  if (g.stocker) {
+    const t = shelves.slice(0, g.open).filter(s => s.stock <= 4).sort((a, b) => a.stock - b.stock)[0];
+    if (t && walk(stocker, t.x, -1, 3.3 * dt, dt) && (g.job += dt) > 1.8 && g.money >= 20) {
+      g.money -= 20; t.stock += 4; g.job = 0; sfx.stock();
+    }
+  }
+
+  if ((g.next -= dt) <= 0 && g.people.length < 5) {
+    g.next = Math.max(2.2, 5 - g.lv * 0.5);
+    const skins = [0xf2c29b, 0xdca072, 0xc4865a, 0x9d643d];
+    const hairs = [0x1f1916, 0x3b2314, 0x523421, 0x27272a];
+    const shirts = [0x2563eb, 0xe11d48, 0x0d9488, 0x9333ea, 0xea580c, 0x16a34a];
+    const m = person(shirts[Math.floor(Math.random() * shirts.length)], {
+      skin: skins[Math.floor(Math.random() * skins.length)],
+      hair: hairs[Math.floor(Math.random() * hairs.length)]
+    });
+    m.position.set(-9, 0, 8.2);
+    g.people.push({ m, want: Math.floor(Math.random() * g.open), state: "shop", wait: 15 });
+  }
+
+  const line = g.people.filter(c => c.state === "queue");
+  g.people.forEach(c => {
+    const s = shelves[c.want];
+    if (c.state === "shop" && walk(c.m, s.x, -0.5, 3.1 * dt, dt)) {
+      if (s.stock) { s.stock--; c.m.userData.basket.visible = true; c.state = "queue"; }
+      else if ((c.wait -= dt) <= 0) { c.state = "leave"; say("Shopper left without " + P[c.want][0] + "!"); }
+    } else if (c.state === "queue") {
+      const i = line.indexOf(c);
+      if (i >= 0 && walk(c.m, 5.8 - i * 1.25, 4.4, 3.1 * dt, dt) && i === 0 && (g.hired || near(6, 7.4)) && (g.bill += dt) > 0.72) {
+        g.bill = 0; g.money += PRICE[c.want]; g.sales += PRICE[c.want];
+        sfx.cash(); spawnPop("+₹" + PRICE[c.want], 6, 2.2, 5.5);
+        say("Paid: " + P[c.want][0] + " ₹" + PRICE[c.want]);
+        c.state = "leave";
+      }
+    } else if (c.state === "leave" && walk(c.m, -9, 8.8, 3.6 * dt, dt)) {
+      scene.remove(c.m); c.gone = true;
+    }
+  });
+  g.people = g.people.filter(c => !c.gone);
+
+  if (g.time <= 0) {
+    const won = g.sales >= GOAL[g.lv];
+    if (won) { top_ = Math.max(top_, Math.min(5, g.lv + 1)); try { localStorage.setItem("bazaar", top_); } catch(e) {} sfx.win(); }
+    g.over = true;
+    menu(won ? `Level ${g.lv} Cleared!` : "Target Missed", `Earned ₹${g.sales} / ₹${GOAL[g.lv]}. Ready for the next shift?`);
+  }
+}
+
+let last = 0;
+function frame(t) {
+  const dt = Math.min(0.05, Math.max(0.001, (t - last) / 1000)); last = t;
+  if (g && !g.over) update(dt);
+
+  shelves.forEach(s => s.items.forEach((m, k) => m.visible = k < s.stock));
+  carried.visible = !!g && g.held >= 0;
+  helper.visible = !!g && g.hired;
+  stocker.visible = !!g && g.stocker;
+  shelves.forEach((s, i) => s.lock.visible = !!g && i >= g.open);
+  $("dark").style.display = g && !g.over && g.dark > 0 ? "block" : "none";
+
+  if (g) {
+    const pct = Math.min(100, (g.sales / GOAL[g.lv]) * 100);
+    $("hudRow").innerHTML = `<span>Lv ${g.lv}</span><span class="${g.time<=15?"danger":""}">⏱ ${Math.max(0,Math.ceil(g.time))}s</span><span class="cash">₹${g.money}</span><span>Sales ₹${g.sales}/${GOAL[g.lv]}</span>`;
+    $("progFill").style.width = `${pct}%`;
+  }
+
+  // Smooth third-person camera follow
+  const targetCam = new THREE.Vector3(me.position.x * 0.62, 12.2, me.position.z + 9.2);
+  cam.position.lerp(targetCam, Math.min(1, dt * 6));
+  cam.lookAt(me.position.x * 0.58, 0.4, me.position.z - 2.0);
+
+  marker.visible = !!g && !g.over;
+  if (marker.visible) {
+    let tx = 6, tz = 7.4;
+    if (g.held >= 0) { tx = shelves[g.held].x; tz = -1; }
+    else if (!g.people.some(c => c.state === "queue") || g.hired) {
+      const want = g.people.find(c => c.state === "shop" && !shelves[c.want].stock);
+      const i = want ? want.want : shelves.findIndex((s, k) => k < g.open && !s.stock);
+      if (i >= 0) { tx = shelves[i].x; tz = -9; }
+    }
+    marker.position.set(tx, 0, tz);
+    cone.position.y = 4.0 + Math.sin(t / 150) * 0.28;
+    ring.scale.setScalar(1 + Math.sin(t / 180) * 0.12);
+  }
+  gl.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+menu();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

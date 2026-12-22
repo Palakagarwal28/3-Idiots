@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Police Simulator: The People's Mission</title>
+<style>
+:root{
+  --navy:#102a43;--navy-d:#091a2b;--blue:#2b6cb0;--sky:#ebf4ff;
+  --amber:#f6ad55;--gold:#d97706;--green:#2f855a;--green-bg:#def7ec;
+  --red:#d64545;--red-bg:#fde8e8;--card:#fffdf7;--bg:#e8eef5;--ink:#102a43;--muted:#486581;
+  --shadow:0 6px 18px rgba(9,26,43,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button{
+  font:inherit;font-weight:800;cursor:pointer;min-height:44px;min-width:44px;
+  padding:10px 14px;border:2px solid var(--navy);border-radius:12px;
+  background:#fff;color:var(--navy);box-shadow:0 3px 0 var(--navy);
+  transition:transform .08s,box-shadow .08s,opacity .15s;
+}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn-p{background:var(--amber);color:var(--navy-d)}
+.btn-b{background:var(--blue);color:#fff}
+.btn-g{background:var(--green);color:#fff}
+.btn-r{background:var(--red);color:#fff}
+
+.shell{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:24px}
+.topbar{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:var(--navy);color:#fff;border-bottom:3px solid var(--amber);
+}
+.tb-left{display:flex;align-items:center;gap:8px;min-width:0}
+.tb-title{font-weight:900;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-sub{font-size:.7rem;color:#fbd38d;font-weight:700}
+.tb-btn{min-height:40px;min-width:40px;padding:4px 9px;background:#1e3a5f;color:#fff;border-color:#fbd38d;box-shadow:none;font-size:.86rem}
+
+.screen{display:none;padding:12px;flex:1}
+.screen.active{display:block;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.hero{
+  background:linear-gradient(145deg,var(--navy),#1e4e79);color:#fff;
+  border-radius:18px;padding:16px;border:2.5px solid var(--navy-d);box-shadow:var(--shadow);margin-bottom:12px;
+}
+.hero h1{margin:4px 0 6px;font-size:1.42rem;line-height:1.15;color:#fbd38d}
+.hero p{margin:0;font-size:.84rem;line-height:1.42;opacity:.94}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;
+  font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;
+  background:#e2e8f0;color:var(--navy);
+}
+.chip.amb{background:var(--amber);color:var(--navy-d)}
+.chip.grn{background:var(--green);color:#fff}
+.chip.red{background:var(--red);color:#fff}
+.chip.blu{background:var(--blue);color:#fff}
+.chip.nvy{background:#102a43;color:#fbd38d}
+
+.card{background:var(--card);border:2px solid #cbd5e1;border-radius:16px;padding:14px;box-shadow:var(--shadow);margin-bottom:10px}
+.m-list{display:flex;flex-direction:column;gap:9px}
+.m-card{
+  width:100%;text-align:left;display:flex;align-items:center;gap:11px;
+  background:var(--card);border:2px solid var(--navy);border-radius:15px;padding:11px 12px;
+}
+.m-ico{
+  width:46px;height:46px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.55rem;
+  background:var(--sky);border:2px solid var(--navy);
+}
+.m-info{flex:1;min-width:0}
+.m-title{font-size:.96rem;font-weight:900;color:var(--navy)}
+.m-prob{font-size:.74rem;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.25}
+.stars{font-size:.95rem;white-space:nowrap;letter-spacing:1px}
+.st-on{color:#d97706}.st-off{color:#cbd5e1}
+
+.hud{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  background:var(--navy);color:#fff;padding:8px 10px;border-radius:12px;margin-bottom:9px;font-weight:800;font-size:.8rem;
+}
+.hud .pill{background:rgba(255,255,255,.15);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.hud .pill.warn{background:var(--red)}
+.hud .pill.ok{background:var(--green)}
+
+.sim-box{background:#fff;border:2.5px solid var(--navy);border-radius:14px;overflow:hidden;margin-bottom:10px}
+canvas{display:block;width:100%;height:auto}
+
+.opt-btn{
+  width:100%;text-align:left;padding:11px 12px;margin-bottom:7px;font-size:.85rem;line-height:1.3;
+  background:#fff;border:2px solid #94a3b8;box-shadow:0 2px 0 #cbd5e1;
+}
+.opt-btn.sel{background:#fef3c7;border-color:var(--navy);box-shadow:0 3px 0 var(--navy)}
+.opt-btn.good{background:var(--green-bg);border-color:var(--green);color:#14532d}
+.opt-btn.bad{background:var(--red-bg);border-color:var(--red);color:#7f1d1d}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stat-box{background:#f1f5f9;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 9px;font-size:.78rem;font-weight:800;display:flex;justify-content:space-between;gap:4px}
+
+.bar-row{margin-bottom:8px}
+.bar-lbl{display:flex;justify-content:space-between;font-size:.74rem;font-weight:800;margin-bottom:3px}
+.bar-track{height:12px;background:#e2e8f0;border-radius:999px;overflow:hidden;border:1px solid #cbd5e1}
+.bar-fill{height:100%;background:var(--blue);border-radius:999px;transition:width .3s}
+.bar-fill.mine{background:var(--green)}
+
+.disclaimer{
+  background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:9px 11px;
+  font-size:.74rem;line-height:1.4;color:#78350f;font-weight:700;margin-top:10px;
+}
+.tx-card{
+  background:#fff;border:2px solid #cbd5e1;border-radius:12px;padding:9px 10px;margin-bottom:7px;
+  display:flex;flex-direction:column;gap:6px;
+}
+.tx-card.flagged{border-color:var(--red);background:#fff5f5}
+.tx-card.safe{border-color:var(--green);background:#f0fdf4}
+.meter{height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden;border:1.5px solid var(--navy)}
+.meter > div{height:100%;background:linear-gradient(90deg,var(--red),var(--amber),var(--green));transition:width .25s}
+.cell-btn{
+  padding:8px 4px;font-size:.7rem;min-height:54px;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.cell-btn.flood{background:#bfdbfe;border-color:#1d4ed8;color:#1e3a8a}
+.cell-btn.civ{background:#fef3c7;border-color:#b45309;color:#78350f}
+.cell-btn.rescued{background:#def7ec;border-color:#2f855a;color:#14532d}
+.cell-btn.hq{background:#e2e8f0;border-color:#0f172a}
+.w-full{width:100%}
+.mt8{margin-top:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="tb-left">
+      <button class="tb-btn" id="btnBack" aria-label="Back">←</button>
+      <div style="min-width:0">
+        <div class="tb-title" id="tbTitle">The People's Mission</div>
+        <div class="tb-sub" id="tbSub">Police Simulator • 7 Real-World Missions</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:5px">
+      <button class="tb-btn" id="btnInsights" aria-label="Insights">📊</button>
+      <button class="tb-btn" id="btnMute" aria-label="Sound">🔊</button>
+    </div>
+  </header>
+
+  <main id="screen-map" class="screen active"></main>
+  <main id="screen-play" class="screen"></main>
+  <main id="screen-decide" class="screen"></main>
+  <main id="screen-report" class="screen"></main>
+  <main id="screen-insights" class="screen"></main>
+</div>
+
+<script>
+/* =========================================================================
+   POLICE SIMULATOR: THE PEOPLE'S MISSION
+   Flow: Real-world problem → Virtual mission → Player decisions →
+         Different outcomes → Learning & hypothesis comparison.
+   Zero gore, zero violence — focused on public safety & problem-solving.
+========================================================================= */
+const SAVE_KEY = "police_mission_save_v1";
+const $ = id => document.getElementById(id);
+
+let save = { muted: false, stars: {}, best: {}, runs: [] };
+try { const r = JSON.parse(localStorage.getItem(SAVE_KEY)); if (r) save = { ...save, ...r, runs: r.runs || [] }; } catch (e) {}
+const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+
+// Audio feedback
+let actx = null;
+const beep = (f, d = .07, t = "triangle", v = .05, dl = 0) => {
+  if (save.muted) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const o = actx.createOscillator(), gn = actx.createGain(), now = actx.currentTime + dl;
+    o.type = t; o.frequency.setValueAtTime(f, now);
+    gn.gain.setValueAtTime(v, now); gn.gain.exponentialRampToValueAtTime(.0001, now + d);
+    o.connect(gn); gn.connect(actx.destination); o.start(now); o.stop(now + d + .02);
+  } catch (e) {}
+};
+const SFX = {
+  tap: () => beep(540, .05),
+  radio: () => { beep(920, .05, "square", .03); beep(680, .06, "square", .03, .06); },
+  ok: () => { beep(523, .09); beep(784, .14, "triangle", .06, .07); },
+  warn: () => { beep(220, .15, "sawtooth", .05); beep(165, .18, "square", .04, .08); }
+};
+
+/* --- All 7 Real-World Missions --- */
+const MISSIONS = [
+  {
+    id: 1, icon: "🚦", title: "Traffic Crisis",
+    problem: "Traffic congestion and accidents blocking emergency vehicles.",
+    solution: "Discover ways to improve traffic flow and emergency access.",
+    scenario: "A major road accident occurs during heavy peak traffic while an ambulance approaches.",
+    decisions: [
+      { id: "corridor", text: "Coordinate ambulance access and divert traffic.", simShare: 38, scoreBonus: 18, note: "Creating a green corridor keeps emergency survival time lowest while easing jams downstream." },
+      { id: "clear", text: "Focus on clearing the accident vehicles first.", simShare: 21, scoreBonus: 8, note: "Clearing helps long-term flow, but delayed ambulance arrival can worsen urgent outcomes." },
+      { id: "split", text: "Ask nearby officers to manage traffic while assisting victims.", simShare: 24, scoreBonus: 15, note: "Splitting roles handles both safety and flow well when extra staff are nearby." },
+      { id: "backup", text: "Request additional emergency support and secure the area.", simShare: 17, scoreBonus: 12, note: "Securing the perimeter prevents secondary crashes, though response depends on backup ETA." }
+    ]
+  },
+  {
+    id: 2, icon: "🔎", title: "Missing Person",
+    problem: "Missing people and delayed information gathering.",
+    solution: "Learn how coordinated information gathering speeds up investigations.",
+    scenario: "An elderly citizen with memory loss is missing near the busy city transit hub before sunset.",
+    decisions: [
+      { id: "grid", text: "Share a verified photo alert & coordinate transit, CCTV, and patrol teams.", simShare: 41, scoreBonus: 18, note: "Synchronized alerts prevent duplicate checks and cover exits before nightfall." },
+      { id: "cctv", text: "Focus purely on reviewing station CCTV footage before going out.", simShare: 22, scoreBonus: 10, note: "CCTV confirms direction, yet waiting delays live street sightings." },
+      { id: "witness", text: "Canvass nearby shopkeepers and bus drivers first.", simShare: 23, scoreBonus: 14, note: "Human sightings are fast and warm, especially inside local neighborhoods." },
+      { id: "hq", text: "File a central desk report and wait for callers to report in.", simShare: 14, scoreBonus: 4, note: "Passive reporting loses crucial early minutes." }
+    ]
+  },
+  {
+    id: 3, icon: "🌊", title: "Emergency Rescue",
+    problem: "Delayed emergency response during floods or hazards.",
+    solution: "Find efficient vehicle allocation and safe evacuation routing.",
+    scenario: "Heavy rain has flooded three neighborhood lanes; four civilian groups need urgent evacuation.",
+    decisions: [
+      { id: "triage", text: "Prioritize high-risk civilians using boats on flooded lanes and vans on dry roads.", simShare: 44, scoreBonus: 18, note: "Matching vehicle type to terrain avoids stuck units and saves the most vulnerable first." },
+      { id: "nearest", text: "Rescue whichever group is closest first.", simShare: 25, scoreBonus: 11, note: "Simple and fast, though high-risk groups further away may wait too long." },
+      { id: "all_boat", text: "Hold vans back until water levels drop.", simShare: 13, scoreBonus: 5, note: "Conservative on vehicle risk, but slow during rising tides." },
+      { id: "shelter", text: "Establish a nearby elevated relief point and guide groups on foot.", simShare: 18, scoreBonus: 14, note: "Smart when distances are short and walkways remain safe." }
+    ]
+  },
+  {
+    id: 4, icon: "💻", title: "Cybercrime Investigation",
+    problem: "Online fraud, fake KYC/OTP links, and digital scams.",
+    solution: "Improve cybercrime awareness, rapid flagging, and reporting practices.",
+    scenario: "Several citizens report sudden unauthorized transfers after receiving urgent SMS links.",
+    decisions: [
+      { id: "freeze_edu", text: "Flag scam accounts quickly, guide victims to helpline, and issue a public warning.", simShare: 42, scoreBonus: 18, note: "Combining fast transaction holds with community warnings prevents repeat losses." },
+      { id: "individual", text: "Investigate each complaint individually before sharing any warning.", simShare: 20, scoreBonus: 9, note: "Thorough per case, but more victims click the same link in the meantime." },
+      { id: "block_all", text: "Freeze every flagged payment including unverified bills.", simShare: 19, scoreBonus: 7, note: "Stops fraud fast but disrupts honest merchants and essential bills." },
+      { id: "awareness", text: "Focus mainly on neighborhood SMS/OTP awareness drives.", simShare: 19, scoreBonus: 12, note: "Great long-term prevention when paired with swift reporting." }
+    ]
+  },
+  {
+    id: 5, icon: "🏟", title: "Crowd Safety",
+    problem: "Bottlenecks and blocked exits during large public gatherings.",
+    solution: "Discover better crowd-density and exit-flow arrangements.",
+    scenario: "A festival plaza nears full capacity while one main exit is blocked by vendor carts.",
+    decisions: [
+      { id: "open_divert", text: "Clear the blocked exit immediately and redirect crowds using volunteers & PA updates.", simShare: 46, scoreBonus: 18, note: "Restoring exit width plus calm communication drops bottleneck density rapidly." },
+      { id: "stop_entry", text: "Close plaza entrances until the crowd disperses.", simShare: 24, scoreBonus: 12, note: "Stops density climbing, though queues outside still need calm guidance." },
+      { id: "announce", text: "Issue loud announcements telling everyone to move quickly.", simShare: 12, scoreBonus: 4, note: "Rushed messaging can spark confusion and pushing near exits." },
+      { id: "barricade", text: "Build temporary one-way lanes toward the three open gates.", simShare: 18, scoreBonus: 13, note: "Reduces cross-traffic well once the main blockage is also addressed." }
+    ]
+  },
+  {
+    id: 6, icon: "🤝", title: "Public Trust",
+    problem: "Communication gaps between police and everyday citizens.",
+    solution: "Explore fair listening, transparency, and de-escalation approaches.",
+    scenario: "Multiple neighborhood disputes flare up simultaneously — residents feel unheard.",
+    decisions: [
+      { id: "listen", text: "Listen neutrally to both sides, explain rules transparently, and mediate fair solutions.", simShare: 47, scoreBonus: 18, note: "Respectful listening measurably lowers tension and builds lasting community trust." },
+      { id: "rules", text: "Cite rules firmly and move on quickly to save time.", simShare: 18, scoreBonus: 7, note: "Fast on paper, yet leaves grievances simmering and lowers trust." },
+      { id: "refer", text: "Refer every complaint to formal court/station paperwork.", simShare: 14, scoreBonus: 5, note: "Overwhelms paperwork queues when mediation solves minor disputes on-site." },
+      { id: "community", text: "Invite local elders/representatives to co-mediate recurring issues.", simShare: 21, scoreBonus: 15, note: "Co-mediation sustains peace after officers leave the street." }
+    ]
+  },
+  {
+    id: 7, icon: "📋", title: "Police Workload",
+    problem: "Excessive paperwork and limited personnel at stations.",
+    solution: "Test workload prioritization and digital triage systems.",
+    scenario: "Only 4 officers are on shift facing urgent safety calls, verification requests, and routine logs.",
+    decisions: [
+      { id: "triage_dig", text: "Send officers to urgent calls first and batch/digitize routine paperwork.", simShare: 45, scoreBonus: 18, note: "Protecting field capacity for urgent safety while automating logs reduces burnout." },
+      { id: "fifo", text: "Process every case strictly first-come, first-served.", simShare: 16, scoreBonus: 5, note: "Feels neutral, yet lets urgent safety calls wait behind low-risk forms." },
+      { id: "split_desk", text: "Keep 2 officers permanently at the desk and 2 on patrol.", simShare: 22, scoreBonus: 11, note: "Predictable structure, though spikes in urgent calls stretch patrol teams thin." },
+      { id: "overtime", text: "Push everyone to finish all paperwork and calls before leaving.", simShare: 17, scoreBonus: 6, note: "Clears today's backlog at the cost of fatigue and slower future response." }
+    ]
+  }
+];
+
+/* --- Runtime State & Navigation --- */
+let activeM = null, runData = null, mTimer = null, mRaf = null, selectedDec = null;
+
+function stopActiveLoops() {
+  if (mTimer) { clearInterval(mTimer); mTimer = null; }
+  if (mRaf) { cancelAnimationFrame(mRaf); mRaf = null; }
+}
+function show(name) {
+  if (name !== "play") stopActiveLoops();
+  document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+  $("screen-" + name).classList.add("active");
+  $("btnBack").style.visibility = "visible";
+  if (name === "map") {
+    $("tbTitle").textContent = "The People's Mission";
+    $("tbSub").textContent = "Police Simulator • 7 Real-World Missions";
+    renderMap();
+  } else if (name === "insights") {
+    $("tbTitle").textContent = "Insights & Hypotheses";
+    $("tbSub").textContent = "Compare recorded decisions";
+    renderInsights();
+  }
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+$("btnBack").onclick = () => {
+  SFX.tap();
+  if ($("screen-map").classList.contains("active")) { location.href = "index.html"; return; }
+  show("map");
+};
+$("btnInsights").onclick = () => { SFX.tap(); show("insights"); };
+$("btnMute").onclick = () => {
+  save.muted = !save.muted; persist();
+  $("btnMute").textContent = save.muted ? "🔇" : "🔊";
+};
+
+/* --- MISSION MAP --- */
+function renderMap() {
+  const done = MISSIONS.filter(m => (save.stars[m.id] || 0) > 0).length;
+  const totalStars = MISSIONS.reduce((a, m) => a + (save.stars[m.id] || 0), 0);
+  $("screen-map").innerHTML = `
+    <section class="hero">
+      <span class="chip amb">Public-Safety Strategy Sim</span>
+      <h1>👮 Police Simulator: The People's Mission</h1>
+      <p>Real-world police problem → playable mission → your decisions → outcomes &amp; testable hypotheses. Zero gore, zero violence.</p>
+      <div class="chip-row">
+        <span class="chip nvy">${done} / 7 Missions</span>
+        <span class="chip nvy">${totalStars} / 21 ★</span>
+        <span class="chip nvy">${save.runs.length} Runs Logged</span>
+      </div>
+    </section>
+    <div class="m-list">
+      ${MISSIONS.map(m => {
+        const st = save.stars[m.id] || 0;
+        return `<button class="m-card" onclick="launchMission(${m.id})">
+          <div class="m-ico">${m.icon}</div>
+          <div class="m-info">
+            <div class="m-title">M${m.id}: ${m.title}</div>
+            <div class="m-prob">${m.problem}</div>
+          </div>
+          <div class="stars">${[1,2,3].map(n => `<span class="${st>=n?"st-on":"st-off"}">★</span>`).join("")}</div>
+        </button>`;
+      }).join("")}
+    </div>
+    <div class="disclaimer">
+      <b>Important:</b> Game results are hypotheses to explore — not proof that a strategy works in real policing. Real officers and public-safety experts should validate them.
+    </div>
+    <button class="w-full mt8" onclick="location.href='index.html'">← Back to Aaj Kya Banoge?</button>`;
+}
+
+function launchMission(id) {
+  SFX.radio();
+  activeM = MISSIONS.find(m => m.id === id);
+  selectedDec = null;
+  runData = {
+    missionId: id, startTs: performance.now(), timeTaken: 0,
+    civilians: 0, safety: 0, resourcesUsed: 0, problems: [], rawScore: 0
+  };
+  $("tbTitle").textContent = `M${activeM.id}: ${activeM.title}`;
+  $("tbSub").textContent = activeM.problem;
+  show("play");
+  const runners = { 1: playTraffic, 2: playMissing, 3: playRescue, 4: playCyber, 5: playCrowd, 6: playTrust, 7: playWorkload };
+  runners[id]();
+}
+
+function finishGameplay(stats) {
+  stopActiveLoops();
+  runData.timeTaken = Math.max(1, Math.round((performance.now() - runData.startTs) / 1000));
+  runData.civilians = stats.civilians;
+  runData.safety = Math.max(0, Math.min(100, Math.round(stats.safety)));
+  runData.resourcesUsed = stats.resourcesUsed;
+  runData.problems = stats.problems || [];
+  runData.rawScore = Math.max(0, Math.min(100, Math.round(stats.rawScore)));
+  SFX.ok();
+  showDecisionScreen();
+}
+
+/* =========================================================================
+   MISSION 1: TRAFFIC CRISIS — INTEGRATED "CHOWK CONTROL"
+   (4 independent signals + Arrow keys + Ambulance 3s priority + Crash check!)
+========================================================================= */
+function playTraffic() {
+  const TARGET = [0, 8, 12, 16, 20, 25];
+  const NAMES = ["⬅️ Left road", "➡️ Right road", "⬆️ Top road", "⬇️ Bottom road"];
+  const LINE = [105, 105, 205, 205];
+  let chowkLv = 1;
+  try { chowkLv = Math.min(5, Math.max(1, +localStorage.getItem("chowk") || 1)); } catch (e) {}
+  const goal = TARGET[chowkLv];
+  const g = { lv: chowkLv, cars: [], passed: 0, lives: 3, next: 0.4, flash: 0, red: [0, 0, 0, 0], crashes: 0, ambDelays: 0, ambSaved: 0, toggles: 0 };
+  const pos = a => [[a.p, 305], [360 - a.p, 255], [155, a.p], [205, 560 - a.p]][a.d];
+
+  $("screen-play").innerHTML = `
+    <div class="hud">
+      <span class="pill" id="ccLv">Chowk Lv ${chowkLv}</span>
+      <span class="pill ok" id="ccPass">🚗 0/${goal}</span>
+      <span class="pill warn" id="ccLives">❤️❤️❤️</span>
+    </div>
+    <div class="sim-box" style="background:#17234d">
+      <canvas id="ccCv" width="360" height="560" style="max-height:54vh;object-fit:contain;margin:0 auto"></canvas>
+    </div>
+    <div class="grid-2" id="ccSignals">
+      ${NAMES.map((n, d) => `<button id="ccS${d}" style="background:#8ce99a;color:#102a43" onclick="ccToggle(${d})">🟢 ${n}</button>`).join("")}
+    </div>
+    <div class="row mt8">
+      <button class="btn-b" style="flex:1;font-size:.82rem" onclick="location.href='chowk.html'">🚦 Full 5-Level Chowk</button>
+      <button style="flex:1;font-size:.82rem" onclick="ccFinishEarly()">End &amp; Decide →</button>
+    </div>`;
+
+  const paintBtns = () => NAMES.forEach((n, d) => {
+    const b = $("ccS" + d); if (!b) return;
+    const r = g.red[d] > 0;
+    b.textContent = (r ? "🔴 " : "🟢 ") + n;
+    b.style.background = r ? "#ff6b6b" : "#8ce99a";
+  });
+  window.ccToggle = d => {
+    if (!$("ccCv")) return;
+    SFX.tap(); g.toggles++; g.red[d] = g.red[d] ? 0 : 8; paintBtns();
+  };
+  const onKey = e => {
+    const d = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].indexOf(e.key);
+    if (d >= 0 && $("ccCv")) { e.preventDefault(); window.ccToggle(d); }
+  };
+  window.addEventListener("keydown", onKey);
+
+  const rr = (ctx, x, y, w, h, col, r = 6) => {
+    ctx.fillStyle = col; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
+    else { ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+    ctx.fill();
+  };
+  const txt = (ctx, t, x, y, sz) => { ctx.font = sz + "px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#fff"; ctx.fillText(t, x, y); };
+
+  const finalize = () => {
+    window.removeEventListener("keydown", onKey);
+    const won = g.passed >= goal && g.lives > 0;
+    if (won) {
+      const nextLv = Math.min(5, g.lv + 1);
+      try {
+        localStorage.setItem("chowk", Math.max(chowkLv, nextLv));
+        const akb = { points: 0, best: 0, ...JSON.parse(localStorage.getItem("akb") || "{}") };
+        akb.points += 50 + g.lives * 30;
+        localStorage.setItem("akb", JSON.stringify(akb));
+      } catch (e) {}
+    }
+    const problems = [];
+    if (g.crashes > 0) problems.push(`${g.crashes} intersection crash(es)`);
+    if (g.ambDelays > 0) problems.push(`Ambulance delayed ${g.ambDelays}×`);
+    finishGameplay({
+      civilians: g.passed + g.ambSaved * 2,
+      safety: Math.max(20, 100 - g.crashes * 25 - g.ambDelays * 18),
+      resourcesUsed: Math.max(1, Math.min(8, Math.ceil(g.toggles / 3))),
+      problems,
+      rawScore: (won ? 58 : 30) + g.lives * 12 + g.ambSaved * 6
+    });
+  };
+  window.ccFinishEarly = finalize;
+
+  const ctx = $("ccCv").getContext("2d");
+  let last = performance.now();
+  const frame = now => {
+    if (!$("ccCv")) { window.removeEventListener("keydown", onKey); return; }
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    g.flash = Math.max(0, g.flash - dt);
+
+    if ((g.next -= dt) <= 0) {
+      g.next = Math.max(1.0, 2.2 - g.lv * 0.2);
+      const d = Math.floor(Math.random() * 4), amb = Math.random() < 0.08 * g.lv;
+      if (!g.cars.some(a => a.d === d && a.p < 30)) {
+        g.cars.push({ d, p: -20, amb, v: amb ? 100 : 55 + g.lv * 7 + Math.random() * 25, stop: false, wait: 0, col: ["#e63946","#3a86ff","#8338ec","#ff7b00","#06a77d"][Math.floor(Math.random()*5)] });
+      }
+    }
+    g.red.forEach((t, d) => { if (t > 0 && (g.red[d] = Math.max(0, t - dt)) === 0) paintBtns(); });
+    for (const a of g.cars) {
+      a.stop = !a.go && g.red[a.d] > 0 && a.p <= LINE[a.d] && a.p + a.v * dt >= LINE[a.d];
+      if (a.stop) {
+        a.wait += dt;
+        if (a.amb && a.wait > 3) { a.stop = false; a.go = true; g.lives--; g.ambDelays++; g.flash = 0.4; SFX.warn(); }
+      }
+      const blocked = g.cars.some(b => b !== a && b.d === a.d && b.p > a.p && b.p - a.p < 46);
+      if (!a.stop && !blocked) a.p += a.v * dt;
+      if (a.p > (a.d < 2 ? 380 : 580)) { a.gone = true; g.passed++; if (a.amb) { g.ambSaved++; SFX.ok(); } }
+    }
+    for (const a of g.cars) for (const b of g.cars) {
+      if (a.gone || b.gone || (a.d < 2) === (b.d < 2)) continue;
+      const [x, y] = pos(a), [u, v] = pos(b);
+      if (Math.abs(x - u) < 28 && Math.abs(y - v) < 28) { a.gone = b.gone = true; g.lives--; g.crashes++; g.flash = 0.45; SFX.warn(); }
+    }
+    g.cars = g.cars.filter(a => !a.gone);
+
+    // Draw Chowk Control intersection
+    rr(ctx, 0, 0, 360, 560, "#7cc36a", 0);
+    rr(ctx, 0, 230, 360, 100, "#4a4f5c", 0); rr(ctx, 130, 0, 100, 560, "#4a4f5c", 0);
+    ctx.strokeStyle = "#ffd75e"; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.beginPath();
+    [[0,280,130,280],[230,280,360,280],[180,0,180,230],[180,330,180,560]].forEach(([a,b,d,e]) => { ctx.moveTo(a,b); ctx.lineTo(d,e); });
+    ctx.stroke(); ctx.setLineDash([]);
+    [[112,330],[248,230],[130,212],[230,348]].forEach(([x,y], d) => rr(ctx, x-8, y-8, 16, 16, g.red[d]>0?"#ff2d55":"#37e26b", 8));
+    for (let i = 0; i < 7; i++) {
+      [212,338].forEach(y => rr(ctx, 134+i*14, y, 8, 14, "#fff", 1));
+      [112,238].forEach(x => rr(ctx, x, 234+i*14, 14, 8, "#fff", 1));
+    }
+    [["🏫",55,90],["🏥",300,90],["🛕",60,440],["🏪",300,440],["🌳",95,190],["🌳",265,380],["👮",255,205]].forEach(([t,x,y]) => txt(ctx, t, x, y, 42));
+    for (const a of g.cars) {
+      const [x, y] = pos(a), h = a.d < 2, w = h ? 38 : 22, l = h ? 22 : 38;
+      rr(ctx, x-w/2+2, y-l/2+3, w, l, "#0004");
+      rr(ctx, x-w/2, y-l/2, w, l, a.amb ? "#fff" : a.col);
+      rr(ctx, x-8, y-8, 16, 16, "#bde0fe", 4);
+      if (a.amb) txt(ctx, "🚑", x, y, 18);
+      if (a.stop && a.amb) rr(ctx, x-14, y+22, 28*Math.max(0, 1 - a.wait/3), 5, "#ff2d55", 2);
+    }
+    if (g.flash > 0) { ctx.globalAlpha = 0.45; rr(ctx, 0, 0, 360, 560, "#ff2d55", 0); ctx.globalAlpha = 1; }
+
+    $("ccPass").textContent = `🚗 ${g.passed}/${goal}`;
+    $("ccLives").textContent = "❤️".repeat(Math.max(0, g.lives)) || "0";
+
+    if (g.lives <= 0 || g.passed >= goal) { finalize(); return; }
+    mRaf = requestAnimationFrame(frame);
+  };
+  mRaf = requestAnimationFrame(frame);
+}
+
+/* =========================================================================
+   MISSION 2: MISSING PERSON (Coordinated Clues & Witness Ping)
+========================================================================= */
+function playMissing() {
+  const leads = [
+    { id: "cctv", icon: "📷", title: "Station CCTV", detail: "Spotted heading east toward the tea stall at 5:15 PM.", useful: true },
+    { id: "bus", icon: "🚌", title: "Bus Stand Guard", detail: "Driver recalls an elder asking for Old Park lane.", useful: true },
+    { id: "park", icon: "🌳", title: "Park Gate Volunteer", detail: "Found him resting safely by the bench near the fountain!", useful: true, found: true },
+    { id: "rumor", icon: "💬", title: "Unverified Street Rumor", detail: "Dead end — nobody matching description seen there.", useful: false },
+    { id: "old", icon: "📄", title: "Yesterday's Log", detail: "Outdated entry from a previous shift.", useful: false },
+    { id: "mall", icon: "🏬", title: "Far Market Check", detail: "Too far from last sighting — wasted patrol time.", useful: false }
+  ].sort(() => Math.random() - 0.5);
+  let checks = 0, useful = 0, problems = [];
+  const draw = () => {
+    $("screen-play").innerHTML = `
+      <div class="hud"><span class="pill">Leads Checked: ${checks}/4</span><span class="pill ok">Valid Clues: ${useful}/3</span></div>
+      <div class="card"><b style="font-size:.9rem">Check up to 4 leads to locate the missing citizen fast!</b>
+      <div class="mt8">${leads.map((l, i) => `
+        <button class="opt-btn ${l.open ? (l.useful ? "good" : "bad") : ""}" onclick="checkLead(${i})" ${l.open ? "disabled" : ""}>
+          <b>${l.icon} ${l.title}</b>${l.open ? `<br><small>${l.detail}</small>` : ""}
+        </button>`).join("")}
+      </div></div>`;
+  };
+  window.checkLead = i => {
+    const l = leads[i]; if (l.open) return;
+    l.open = true; checks++;
+    if (l.useful) { useful++; SFX.ok(); } else { SFX.warn(); problems.push("Checked dead-end lead"); }
+    draw();
+    if (l.found || checks >= 4) {
+      setTimeout(() => finishGameplay({
+        civilians: l.found ? 1 : 0,
+        safety: l.found ? 94 : 62,
+        resourcesUsed: checks,
+        problems,
+        rawScore: (l.found ? 60 : 25) + useful * 14 - (checks - useful) * 6
+      }), 700);
+    }
+  };
+  draw();
+}
+
+/* =========================================================================
+   MISSION 3: EMERGENCY RESCUE (Flooded Grid Route Allocation)
+========================================================================= */
+function playRescue() {
+  const cells = [
+    { id: 0, t: "hq", lbl: "HQ" }, { id: 1, t: "dry", lbl: "Road" }, { id: 2, t: "civ", lbl: "Family (2)" },
+    { id: 3, t: "flood", lbl: "Deep Flood" }, { id: 4, t: "civ", lbl: "Elders (3)" }, { id: 5, t: "dry", lbl: "Bridge" },
+    { id: 6, t: "civ", lbl: "Kids (4)" }, { id: 7, t: "flood", lbl: "Flood" }, { id: 8, t: "civ", lbl: "Clinic (2)" }
+  ];
+  let mode = "boat", rescued = 0, peopleSaved = 0, moves = 0, problems = [];
+  const draw = () => {
+    $("screen-play").innerHTML = `
+      <div class="hud"><span class="pill ok">Saved: ${peopleSaved}/11</span><span class="pill">Dispatches: ${moves}/6</span></div>
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:8px">
+          <button class="${mode==="boat"?"btn-b":""}" onclick="setMode('boat')">🚤 Boat (Flood/Any)</button>
+          <button class="${mode==="van"?"btn-p":""}" onclick="setMode('van')">🚐 Van (Dry Road)</button>
+        </div>
+        <div class="grid-3">${cells.map((c, i) => `
+          <button class="cell-btn ${c.rescued?"rescued":c.t==="flood"?"flood":c.t==="civ"?"civ":c.t==="hq"?"hq":""}"
+            onclick="dispatchCell(${i})" ${c.t!=="civ"||c.rescued?"disabled":""}>
+            <span style="font-size:1.25rem">${c.rescued?"✅":c.t==="civ"?"🆘":c.t==="flood"?"🌊":c.t==="hq"?"🏥":"🛣"}</span>
+            <span>${c.rescued?"Safe":c.lbl}</span>
+          </button>`).join("")}
+        </div>
+        <p style="font-size:.78rem;color:var(--muted);margin:8px 0 0;font-weight:700">Tip: Use <b>Boat</b> for flooded lanes (cell 4, 7) and <b>Van</b> for dry routes!</p>
+      </div>`;
+  };
+  window.setMode = m => { SFX.tap(); mode = m; draw(); };
+  window.dispatchCell = i => {
+    const c = cells[i]; moves++;
+    const needsBoat = (i === 4 || i === 6);
+    if (needsBoat && mode === "van") {
+      SFX.warn(); problems.push("Van slowed by flooded lane");
+      c.rescued = true; peopleSaved += (i===4?2:3); // partial delay
+    } else {
+      SFX.ok(); c.rescued = true;
+      peopleSaved += i===2?2:i===4?3:i===6?4:2;
+    }
+    rescued++; draw();
+    if (rescued >= 4 || moves >= 6) {
+      setTimeout(() => finishGameplay({
+        civilians: peopleSaved,
+        safety: Math.round((peopleSaved / 11) * 100),
+        resourcesUsed: moves,
+        problems,
+        rawScore: Math.round((peopleSaved / 11) * 85) - problems.length * 10
+      }), 550);
+    }
+  };
+  draw();
+}
+
+/* =========================================================================
+   MISSION 4: CYBERCRIME INVESTIGATION (Scam Triage)
+========================================================================= */
+function playCyber() {
+  const reports = [
+    { id: 0, msg: "“Urgent! Your KYC expires in 10 min. Click http://kyc-free.xyz & share OTP”", scam: true },
+    { id: 1, msg: "“Monthly electricity bill #4412 paid via official bank autopay.”", scam: false },
+    { id: 2, msg: "“You won ₹50,000 lottery! Scan QR to RECEIVE money now.”", scam: true },
+    { id: 3, msg: "“Grocery store UPI payment ₹320 confirmed (merchant verified).”", scam: false },
+    { id: 4, msg: "“Unknown caller asks for screen-share app to refund ₹2,000.”", scam: true }
+  ];
+  const ans = {};
+  const draw = () => {
+    $("screen-play").innerHTML = `
+      <div class="hud"><span class="pill">Reviewed: ${Object.keys(ans).length}/5</span><span class="pill">Flag scams only!</span></div>
+      ${reports.map((r, i) => `
+        <div class="tx-card ${ans[i]==='scam'?'flagged':ans[i]==='safe'?'safe':''}">
+          <div style="font-size:.82rem;font-weight:700">${r.msg}</div>
+          <div class="grid-2">
+            <button class="${ans[i]==='scam'?'btn-r':''}" onclick="markTx(${i},'scam')">🚨 Flag Scam</button>
+            <button class="${ans[i]==='safe'?'btn-g':''}" onclick="markTx(${i},'safe')">✅ Safe</button>
+          </div>
+        </div>`).join("")}
+      <button class="btn-p w-full" ${Object.keys(ans).length<5?"disabled":""} onclick="submitCyber()">Submit Cyber Triage →</button>`;
+  };
+  window.markTx = (i, v) => { SFX.tap(); ans[i] = v; draw(); };
+  window.submitCyber = () => {
+    let right = 0, problems = [];
+    reports.forEach((r, i) => {
+      if ((ans[i] === "scam") === r.scam) right++;
+      else problems.push(r.scam ? "Missed real scam" : "Flagged honest payment");
+    });
+    finishGameplay({
+      civilians: right, safety: right * 20, resourcesUsed: 5, problems,
+      rawScore: right * 20
+    });
+  };
+  draw();
+}
+
+/* =========================================================================
+   MISSION 5: CROWD SAFETY (Festival Plaza & Blocked Exit)
+========================================================================= */
+function playCrowd() {
+  let exitOpen = false, redirected = false, paCalm = false, density = 82, t = 22;
+  const draw = () => {
+    $("screen-play").innerHTML = `
+      <div class="hud"><span class="pill">⏱ ${Math.ceil(t)}s</span><span class="pill ${density>65?"warn":"ok"}">Pressure: ${Math.round(density)}%</span></div>
+      <div class="card">
+        <div style="font-size:.78rem;font-weight:800;margin-bottom:4px">CROWD DENSITY LEVEL</div>
+        <div class="meter"><div style="width:${Math.max(5,100-density)}%"></div></div>
+        <div class="grid-2 mt8">
+          <button class="${exitOpen?"btn-g":"btn-r"}" onclick="doExit()" ${exitOpen?"disabled":""}>${exitOpen?"✓ Gate B Cleared":"🚧 Clear Blocked Gate B"}</button>
+          <button class="${redirected?"btn-g":"btn-b"}" onclick="doRedir()" ${redirected?"disabled":""}>${redirected?"✓ One-Way Lanes Set":"🧭 Deploy Guide Lanes"}</button>
+        </div>
+        <button class="w-full mt8 ${paCalm?"btn-g":"btn-p"}" onclick="doPA()" ${paCalm?"disabled":""}>${paCalm?"✓ Calm PA Active":"📢 Broadcast Calm Exit Guide"}</button>
+        <p style="font-size:.78rem;color:var(--muted);margin:8px 0 0;font-weight:700">Action plan: Clear blocked exit, set one-way lanes, and keep announcements calm!</p>
+      </div>`;
+  };
+  const checkDone = () => {
+    if (exitOpen && redirected && paCalm) {
+      setTimeout(() => finishGameplay({
+        civilians: 120, safety: 100 - Math.max(0, density - 20), resourcesUsed: 3,
+        problems: density > 60 ? ["High early pressure"] : [],
+        rawScore: 95 - Math.max(0, Math.round(density * 0.4))
+      }), 500);
+    }
+  };
+  window.doExit = () => { SFX.ok(); exitOpen = true; density = Math.max(18, density - 34); draw(); checkDone(); };
+  window.doRedir = () => { SFX.ok(); redirected = true; density = Math.max(16, density - 24); draw(); checkDone(); };
+  window.doPA = () => { SFX.ok(); paCalm = true; density = Math.max(12, density - 18); draw(); checkDone(); };
+  draw();
+  mTimer = setInterval(() => {
+    t = Math.max(0, t - 1);
+    if (!exitOpen) density = Math.min(98, density + 1.5);
+    if (t <= 0) {
+      finishGameplay({
+        civilians: exitOpen ? 100 : 60, safety: Math.max(20, 100 - density), resourcesUsed: (exitOpen?1:0)+(redirected?1:0)+(paCalm?1:0),
+        problems: exitOpen ? [] : ["Gate B remained blocked"], rawScore: Math.max(20, 100 - Math.round(density))
+      });
+    } else draw();
+  }, 1000);
+}
+
+/* =========================================================================
+   MISSION 6: PUBLIC TRUST (Citizen De-escalation Dialogue)
+========================================================================= */
+function playTrust() {
+  const cases = [
+    {
+      q: "Two market vendors shout over a shared curb spot.",
+      opts: [
+        { t: "Listen to both calmly and mark a fair shared boundary.", pts: 34 },
+        { t: "Tell both to leave immediately without listening.", pts: 10 },
+        { t: "Side with the louder vendor to end it quickly.", pts: 4 }
+      ]
+    },
+    {
+      q: "A senior citizen is anxious about a delayed verification slip.",
+      opts: [
+        { t: "Reassure them, explain the exact timeline, and note a callback number.", pts: 34 },
+        { t: "Point at the queue sign and say come back next week.", pts: 12 },
+        { t: "Ask them to fill a new form without explaining why.", pts: 6 }
+      ]
+    },
+    {
+      q: "Residents complain nighttime street patrols skip their lane.",
+      opts: [
+        { t: "Acknowledge the gap, log exact hours, and schedule a check-in.", pts: 32 },
+        { t: "Say the city is busy and hang up.", pts: 8 },
+        { t: "Promise 24/7 guard duty even without staff.", pts: 14 }
+      ]
+    }
+  ];
+  let idx = 0, trust = 0, problems = [];
+  const draw = () => {
+    const c = cases[idx];
+    $("screen-play").innerHTML = `
+      <div class="hud"><span class="pill">Case ${idx+1}/3</span><span class="pill ok">Trust: ${trust}%</span></div>
+      <div class="card">
+        <div class="meter" style="margin-bottom:10px"><div style="width:${trust}%"></div></div>
+        <h3 style="margin:0 0 8px;color:var(--navy)">${c.q}</h3>
+        ${c.opts.map((o, i) => `<button class="opt-btn" onclick="pickTrust(${i})">${o.t}</button>`).join("")}
+      </div>`;
+  };
+  window.pickTrust = i => {
+    const p = cases[idx].opts[i].pts;
+    trust += p;
+    if (p >= 30) SFX.ok(); else { SFX.warn(); problems.push("Trust gap in dialogue"); }
+    idx++;
+    if (idx >= cases.length) finishGameplay({ civilians: 3, safety: trust, resourcesUsed: 3, problems, rawScore: trust });
+    else draw();
+  };
+  draw();
+}
+
+/* =========================================================================
+   MISSION 7: POLICE WORKLOAD (Officer & Task Prioritization)
+========================================================================= */
+function playWorkload() {
+  const tasks = [
+    { id: 0, lbl: "Urgent Road Hazard Call", prio: "URGENT", assigned: false },
+    { id: 1, lbl: "Missing Child Info Alert", prio: "URGENT", assigned: false },
+    { id: 2, lbl: "Lost Wallet Verification", prio: "MEDIUM", assigned: false },
+    { id: 3, lbl: "Permit Address Check", prio: "MEDIUM", assigned: false },
+    { id: 4, lbl: "Routine Archive Filing", prio: "LOW", assigned: false },
+    { id: 5, lbl: "Station Supply Log", prio: "LOW", assigned: false }
+  ];
+  let left = 4;
+  const draw = () => {
+    $("screen-play").innerHTML = `
+      <div class="hud"><span class="pill">Officers Free: ${left}/4</span><span class="pill">Prioritize best 4!</span></div>
+      <div class="card">
+        <p style="font-size:.82rem;margin:0 0 8px;font-weight:700">You only have <b>4 officers</b> right now. Assign them to the highest-impact tasks first!</p>
+        ${tasks.map((t, i) => `<button class="opt-btn ${t.assigned?"sel":""}" onclick="togTask(${i})">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span>${t.assigned?"👮 ":""}${t.lbl}</span>
+            <span class="chip ${t.prio==='URGENT'?'red':t.prio==='MEDIUM'?'amb':''}">${t.prio}</span>
+          </div>
+        </button>`).join("")}
+        <button class="btn-g w-full mt8" ${left>0?"disabled":""} onclick="submitWork()">Deploy Shift Plan →</button>
+      </div>`;
+  };
+  window.togTask = i => {
+    SFX.tap();
+    if (tasks[i].assigned) { tasks[i].assigned = false; left++; }
+    else if (left > 0) { tasks[i].assigned = true; left--; }
+    draw();
+  };
+  window.submitWork = () => {
+    let score = 0, problems = [];
+    tasks.forEach(t => {
+      if (t.assigned && t.prio === "URGENT") score += 32;
+      if (t.assigned && t.prio === "MEDIUM") score += 18;
+      if (t.assigned && t.prio === "LOW") { score += 4; problems.push("Spent field officer on routine paperwork"); }
+      if (!t.assigned && t.prio === "URGENT") problems.push("Urgent call left unassigned");
+    });
+    finishGameplay({ civilians: Math.round(score / 12), safety: score, resourcesUsed: 4, problems, rawScore: score });
+  };
+  draw();
+}
+
+/* =========================================================================
+   DECISION STEP (After every mission!)
+========================================================================= */
+function showDecisionScreen() {
+  show("decide");
+  const m = activeM;
+  $("screen-decide").innerHTML = `
+    <div class="card">
+      <span class="chip blu">Mission ${m.id} • Decision Point</span>
+      <h2 style="margin:6px 0 4px;color:var(--navy)">What would you do as the officer?</h2>
+      <p style="font-size:.86rem;color:var(--muted);font-weight:700;margin:0 0 10px">${m.scenario}</p>
+      ${m.decisions.map(d => `<button class="opt-btn ${selectedDec===d.id?"sel":""}" onclick="chooseDec('${d.id}')">${d.text}</button>`).join("")}
+      <button class="btn-p w-full mt8" ${selectedDec?"":"disabled"} onclick="submitDecision()">Submit Decision &amp; View Outcome →</button>
+    </div>`;
+}
+window.chooseDec = id => { SFX.tap(); selectedDec = id; showDecisionScreen(); };
+
+window.submitDecision = () => {
+  const m = activeM, dec = m.decisions.find(d => d.id === selectedDec);
+  if (!dec) return;
+  const total = Math.max(0, Math.min(100, Math.round(runData.rawScore * 0.8 + dec.scoreBonus)));
+  const stars = total >= 82 ? 3 : total >= 62 ? 2 : 1;
+
+  const entry = {
+    missionId: m.id, decisionId: dec.id, decisionText: dec.text,
+    timeTaken: runData.timeTaken, civilians: runData.civilians,
+    safety: runData.safety, resourcesUsed: runData.resourcesUsed,
+    problems: runData.problems, score: total, stars,
+    at: new Date().toISOString()
+  };
+  save.runs.push(entry);
+  save.stars[m.id] = Math.max(save.stars[m.id] || 0, stars);
+  save.best[m.id] = Math.max(save.best[m.id] || 0, total);
+  persist();
+  // Sync points into shared Aaj Kya Banoge ("akb") save!
+  try {
+    const akb = { points: 0, best: 0, ...JSON.parse(localStorage.getItem("akb") || "{}") };
+    const bonusPts = 30 + stars * 20;
+    akb.points += bonusPts;
+    akb.best = Math.max(akb.best || 0, bonusPts);
+    localStorage.setItem("akb", JSON.stringify(akb));
+  } catch (e) {}
+  SFX.ok();
+  showReport(entry, dec);
+};
+
+/* =========================================================================
+   OUTCOME & STRATEGY COMPARISON REPORT
+========================================================================= */
+function showReport(entry, dec) {
+  show("report");
+  const m = activeM;
+  const next = MISSIONS.find(x => x.id === m.id + 1);
+  $("screen-report").innerHTML = `
+    <div class="card" style="text-align:center">
+      <span class="chip grn">Mission ${m.id} Complete</span>
+      <h2 style="margin:6px 0 2px">${m.title}</h2>
+      <div style="font-size:2.3rem;letter-spacing:4px;margin:2px 0">
+        ${[1,2,3].map(n => `<span class="${entry.stars>=n?"st-on":"st-off"}">★</span>`).join("")}
+      </div>
+      <div style="font-size:1.35rem;font-weight:900;color:var(--navy)">Outcome Score: ${entry.score} / 100</div>
+    </div>
+
+    <div class="card">
+      <b style="font-size:.82rem;text-transform:uppercase;color:var(--muted)">Recorded Telemetry</b>
+      <div class="grid-2 mt8">
+        <div class="stat-box"><span>Time Taken</span><span>${entry.timeTaken}s</span></div>
+        <div class="stat-box"><span>Civilians Assisted</span><span>${entry.civilians}</span></div>
+        <div class="stat-box"><span>Safety Outcome</span><span>${entry.safety}%</span></div>
+        <div class="stat-box"><span>Resources Used</span><span>${entry.resourcesUsed}</span></div>
+      </div>
+      <div class="mt8" style="background:var(--sky);padding:9px 10px;border-radius:10px;font-size:.82rem;font-weight:700">
+        <b>Learning Note:</b> ${dec.note}
+      </div>
+      ${entry.problems.length ? `<div class="mt8" style="font-size:.76rem;color:var(--red);font-weight:800">Problems encountered: ${[...new Set(entry.problems)].join(" • ")}</div>` : ""}
+    </div>
+
+    <div class="card">
+      <b style="font-size:.82rem;text-transform:uppercase;color:var(--muted)">Strategy Comparison (Sample Hypothesis Model)</b>
+      <div class="mt8">
+        ${m.decisions.map(d => {
+          const isMine = d.id === dec.id;
+          return `<div class="bar-row">
+            <div class="bar-lbl"><span>${isMine?"✅ ":""}${d.text.slice(0,38)}...</span><span>${d.simShare}%</span></div>
+            <div class="bar-track"><div class="bar-fill ${isMine?"mine":""}" style="width:${d.simShare}%"></div></div>
+          </div>`;
+        }).join("")}
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <b>Important:</b> Game results are hypotheses, not proof that a strategy will work in real policing. Real officers and public-safety experts should validate them.
+    </div>
+
+    <div class="row mt8">
+      ${next ? `<button class="btn-p" style="flex:1" onclick="launchMission(${next.id})">Mission ${next.id} →</button>` : ""}
+      <button style="flex:1" onclick="launchMission(${m.id})">↻ Replay</button>
+      <button style="flex:1" onclick="show('map')">All Missions</button>
+    </div>`;
+}
+
+/* =========================================================================
+   INSIGHTS & AGGREGATED RUN HISTORY
+========================================================================= */
+function renderInsights() {
+  const runs = save.runs || [];
+  const avgSafety = runs.length ? Math.round(runs.reduce((a, r) => a + r.safety, 0) / runs.length) : 0;
+  const totalCiv = runs.reduce((a, r) => a + r.civilians, 0);
+  $("screen-insights").innerHTML = `
+    <div class="card">
+      <h2 style="margin:0 0 8px">📊 Your Mission Telemetry</h2>
+      <div class="grid-2">
+        <div class="stat-box"><span>Total Runs</span><span>${runs.length}</span></div>
+        <div class="stat-box"><span>Avg Safety</span><span>${avgSafety}%</span></div>
+        <div class="stat-box"><span>Civilians Assisted</span><span>${totalCiv}</span></div>
+        <div class="stat-box"><span>Missions Done</span><span>${MISSIONS.filter(m=>(save.stars[m.id]||0)>0).length}/7</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <b>Recent Decisions</b>
+      ${runs.length ? runs.slice(-6).reverse().map(r => {
+        const m = MISSIONS.find(x => x.id === r.missionId);
+        return `<div style="border-bottom:1px solid #e2e8f0;padding:7px 0;font-size:.8rem">
+          <b>${m?.icon || ""} ${m?.title || "Mission"}</b> — ${r.score}/100 (${r.timeTaken}s, Safety ${r.safety}%)<br>
+          <small style="color:var(--muted)">“${r.decisionText}”</small>
+        </div>`;
+      }).join("") : `<p style="font-size:.84rem;color:var(--muted)">Complete a mission to record your first decision &amp; telemetry.</p>`}
+    </div>
+    <div class="disclaimer">
+      Game results are hypotheses to compare strategies, not proof for real-world policing. Real officers and public-safety experts should validate them.
+    </div>
+    <button class="btn-p w-full mt8" onclick="show('map')">← Back to Missions</button>`;
+}
+
+renderMap();
+</script>
+</body>
+</html>
